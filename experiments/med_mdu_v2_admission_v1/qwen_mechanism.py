@@ -1,5 +1,6 @@
 """Train and measure ordinary CE TT experts on admitted Qwen source errors."""
 from contextlib import nullcontext
+from hashlib import sha256
 import json
 import math
 import os
@@ -20,8 +21,11 @@ def main(root):
     lane = int(os.environ['Q_LANE'])
     preflight = plan.get('preflight', False)
     steps = 4 if preflight else 160
-    all_entries = json.loads((root / 'panel.json').read_text())
-    entries = all_entries[lane::2]
+    panel = (root / 'panel.json').read_bytes()
+    if 'digest' in plan and sha256(panel).hexdigest()!=plan['digest']:
+        raise ValueError('Frozen mechanism panel differs')
+    all_entries = json.loads(panel)
+    entries = all_entries[lane::plan.get('lanes',2)]
     assert all(r['base_core'] is False and r['base_eos'] for r in entries)
     assert len(entries) and torch.cuda.device_count() == 1
     torch.cuda.set_per_process_memory_fraction(plan['limit_bytes'][lane] /
