@@ -36,10 +36,16 @@ def main():
     started = time.time()
     runtime = FrozenRuntime(Path.cwd(), json_read('config.json'))
     versions = [p._version for p in runtime.model.parameters()]
-    weights = Path('weights')
+    weights = Path(layout.get('shared_weights','weights'))
     weights.mkdir(exist_ok=True)
+    selected = sorted(schedules)
+    if 'tail' in layout:
+        tail = layout['tail']
+        if not 1<=tail<len(selected):
+            raise ValueError('Invalid full-bank tail size')
+        selected = selected[-tail:]
     completed = []
-    for owner in sorted(schedules):
+    for owner in selected:
         source = runtime.by_order[owner]
         seed, edit = source['seed'], source['edit_id']
         target = weights / f'{owner}_P4.pt'
@@ -58,13 +64,22 @@ def main():
             if (not all(torch.isfinite(v).all() for v in state.values())
                     or all(torch.equal(v, initial[k]) for k, v in state.items())):
                 raise ValueError('Invalid trained state')
-            temporary = target.with_suffix('.tmp')
+            temporary = target.with_suffix(f'.{os.getpid()}.tmp')
             write_state(temporary, dict(state=state, edit=edit, seed=seed, steps=len(trace),
                                         lock=layout['manifest_digest'], beta=BETA,
                                         seconds=time.time()-before, trace=trace))
-            os.replace(temporary, target)
+            # A completed canonical checkpoint wins even if both lanes reach
+            # the same edit after a prolonged interruption.
+            try:
+                os.link(temporary,target)
+            except FileExistsError:
+                saved = load_state(target)
+                if any(not torch.equal(val,saved['state'][k]) for k,val in state.items()):
+                    raise ValueError('Parallel trajectories differ')
+            finally:
+                temporary.unlink()
         completed.append(owner)
-        print('PROGRESS', len(completed), len(schedules), flush=True)
+        print('PROGRESS', len(completed), len(selected), flush=True)
     assert not runtime.generations and versions == [p._version for p in runtime.model.parameters()]
     json_write('complete.json', dict(owners=len(completed), updates=160*len(completed), beta=BETA,
                                      seconds=time.time()-started, peak=torch.cuda.max_memory_reserved()))

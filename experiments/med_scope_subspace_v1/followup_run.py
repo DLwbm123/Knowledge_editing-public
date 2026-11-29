@@ -4,9 +4,45 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import statistics
 import time
 
 from .run_s0 import record, run_group
+
+
+def help_training(setup):
+    import torch
+
+    training = Path(setup['training'])
+    weights = training/'weights'
+    clock = json.loads((training/'launch.json').read_text())
+    parts = list(weights.glob('*_P4.pt'))
+    remaining = 112-len(parts)
+    resource = clock['deadline']-time.time()-900
+    if remaining<=0 or len(parts)<3 or resource<=0:
+        return
+    per_edit = statistics.median(torch.load(p,map_location='cpu',weights_only=True)['seconds'] for p in parts)
+    tail = max(0, remaining-int(resource/(1.05*per_edit)))
+    if not tail:
+        return
+    if tail>=remaining or tail*per_edit>=resource:
+        raise TimeoutError('Remaining F work cannot fit on GPU 7 within the original clock')
+    root = Path.cwd()
+    with (root/'allocation.json').open('x') as out:
+        json.dump(dict(gpu7_training_tail=tail,training_done=len(parts),seconds_per_edit=per_edit,
+                       original_deadline=clock['deadline']),out)
+    folder = root/'r'
+    folder.mkdir()
+    os.chdir(folder)
+    layout=json.loads((training/'layout.json').read_text())
+    record('layout.json',dict(layout,tail=tail,shared_weights=str(weights)))
+    config=json.loads((training/'config.json').read_text())
+    record('config.json',config)
+    try:
+        run_group('work',[[]],[7],clock['deadline'],500_000_000,
+                  entrypoint='experiments.med_scope_subspace_v1.train_fullbank')
+    finally:
+        os.chdir(root)
 
 
 def main():
@@ -24,6 +60,8 @@ def main():
         assert json.loads(prerequisite.read_text())['owners']==112
     elif not Path('g0_delivered.json').is_file():
         raise ValueError('L2 is queued behind G0 delivery')
+    elif setup.get('training'):
+        help_training(setup)
     started = time.time()
     deadline = started+setup['run_seconds']
     def expired(_number, _frame):
