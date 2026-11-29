@@ -61,7 +61,10 @@ def main():
     elif not Path('g0_delivered.json').is_file():
         raise ValueError('L2 is queued behind G0 delivery')
     elif setup.get('training'):
-        help_training(setup)
+        try:
+            help_training(setup)
+        except (RuntimeError,TimeoutError) as error:
+            record('allocation_failure.json',dict(error=str(error)))
     started = time.time()
     deadline = started+setup['run_seconds']
     def expired(_number, _frame):

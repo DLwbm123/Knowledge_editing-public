@@ -212,7 +212,7 @@ def summarize(inputs):
                 models[outcome]=dict(events=len(data),status='missing_reference_family')
                 continue
             cats.remove(reference)
-            indicator=[[''!=r['role'] and r['role']==c for c in cats] for r in data]
+            indicator=[[r['role']==c for c in cats] for r in data]
             basic=np.asarray([[1,*v] for v in indicator],dtype=float)
             extended=np.asarray([[1,math.log(r['ratio']),*v] for r,v in zip(data,indicator)],dtype=float)
             response=np.asarray([r[outcome] for r in data],dtype=float)
@@ -292,15 +292,18 @@ def main():
 done=root/'complete.json'
 log=root/'log'
 exit=root/'work.exit.json'
+started=root/'started.json'
 print(json.dumps(dict(complete=json.loads(done.read_text()) if done.is_file() else None,
                       failure=log.is_file() and 'Traceback' in log.read_text(),
-                      exit=json.loads(exit.read_text()) if exit.is_file() else None)))
+                      exit=json.loads(exit.read_text()) if exit.is_file() else None,
+                      started=json.loads(started.read_text())['started'] if started.is_file() else None)))
 '''))
         except (OSError,subprocess.SubprocessError):
             time.sleep(60)
             continue
         if info['complete'] and (mode=='l2' or info['exit'] and info['exit']['codes']==[0]):
             write('receipt.json',info['complete'])
+            config['deadline']=min(config['deadline'],info['started']+86400)
             break
         if info['failure']:
             raise RuntimeError('Follow-up GPU pipeline reported a failure')
