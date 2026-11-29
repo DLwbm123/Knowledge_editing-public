@@ -27,6 +27,7 @@ def remote(config, body, path_data=None):
 
 
 def batched_core(config, root, pending, epoch, workers):
+    root = root.resolve()
     root.mkdir()
     order = sorted(pending)
     random.Random(20261129).shuffle(order)
@@ -40,7 +41,7 @@ def batched_core(config, root, pending, epoch, workers):
     code = code.replace('ThreadPoolExecutor(max_workers=4)',f'ThreadPoolExecutor(max_workers={workers})')
     with (root/'log').open('x') as log:
         subprocess.run(['python3','-'],input=code,text=True,cwd=root,env=env,stdout=log,stderr=subprocess.STDOUT,
-                       timeout=max(1,config['deadline']-time.time()),check=False)
+                       timeout=max(1,config['deadline']-time.time()),check=True)
     result = read(root/'DECISIONS.json')
     return {k:r['core_correct'] for k,r in result['decisions'].items()}
 
