@@ -549,6 +549,10 @@ V-U 的读入全程冻结。V-U-ft 的最大主角度在 30 条编辑中的中�
 
 [S1′ 完整聚合结果](../med_scope_subspace_v1_20261128/S1_DENSE_RESULTS.json) · [固定判据](../med_scope_subspace_v1_20261128/KU_AMENDMENT_ZH.md)
 
+### 5.16 Lingshu L1 Base 资格
+
+150 道原问和 140 道冻结同义改写均完成生成。Lingshu 原问 CORE 判对 34/150，有 116 条生成有效且 Base 判错，同义改写 CORE 判对 30/140。原问／同义改写评分未知分别为 0 和 0 条。原问的 L2 资格门槛为 40 条。数据划分与同义改写配对差见实验报告。[Lingshu L1](../med_scope_subspace_v1_20261128/LINGSHU_L1_ZH.md)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
