@@ -42,7 +42,7 @@ def mounted(runtime, expert):
 
 
 def train(runtime, expert, solution, events, schedule, beta, joint, clip=1., *,
-          read_lr=1e-3, angle_basis=None):
+          read_lr=1e-3, angle_basis=None, reset_writer=True):
     if not schedule or not 0 <= beta < float('inf'):
         raise ValueError('Invalid training contract')
     if any(p.requires_grad for p in runtime.model.parameters()):
@@ -54,7 +54,8 @@ def train(runtime, expert, solution, events, schedule, beta, joint, clip=1., *,
         else:
             expert.G3.copy_(solution['G3'])
             expert.G4.copy_(solution['G4'])
-        expert.G1.zero_()
+        if reset_writer:
+            expert.G1.zero_()
     for p in a:
         p.requires_grad_(joint)
     snapshots = [p.detach().clone() for p in a]
