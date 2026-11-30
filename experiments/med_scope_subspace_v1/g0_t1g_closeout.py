@@ -9,7 +9,7 @@ import time
 from .g0_closeout import read, remote, write
 
 
-def publish(config, files, message, verify, summary_note=None):
+def publish(config, files, message, verify, summary_note=None, *, summary_marker=None):
     tree=Path(config['worktree'])
     env=dict(os.environ,GIT_TERMINAL_PROMPT='0')
     env.pop('NO_PROXY',None)
@@ -23,15 +23,16 @@ def publish(config, files, message, verify, summary_note=None):
         if summary_note:
             summary='reports/med_mdu150_t2g_supplement_v1_20261106/PROJECT_SUMMARY_ZH.md'
             text=(tree/summary).read_text()
-            marker='### 5.19 P4 全库评测'
+            marker=summary_marker or '### 5.19 P4 全库评测'
             assert text.count(marker)==1
             files=dict(files)
-            files[summary]=text.replace(marker,summary_note+'\n\n'+marker)
+            files[summary]=text if summary_note in text else text.replace(marker,summary_note+'\n\n'+marker)
         for path,content in files.items():
             (tree/path).write_text(content)
         git('add','--',*files)
         git('diff','--cached','--check')
-        git('commit','-m',message)
+        if git('diff','--cached','--name-only'):
+            git('commit','-m',message)
         git('-c','http.proxy=http://127.0.0.1:7897','-c','http.version=HTTP/1.1','push','origin',
             'HEAD:refs/heads/experiment/med150-20261027')
         commit=git('rev-parse','HEAD')

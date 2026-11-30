@@ -579,6 +579,8 @@ GPU 执行完成，CORE 判定覆盖 1362/1362。[阶段报告](../med_scope_sub
 
 V0 测试全局干扰协方差能否把命题、病例与证据三个判别轴分开。编辑原图共用按问题隔离，原问是训练内可靠性。闭式求解摘要将在评测侧特征采集前锁定。[预登记](../med_scope_subspace_v1_20261128/INVARIANT_V0_PREREG_ZH.md)
 
+V0 已完成，分支为 **R**。[V0 报告](../med_scope_subspace_v1_20261128/INVARIANT_V0_REPORT_ZH.md) · [冻结结果](../med_scope_subspace_v1_20261128/INVARIANT_V0_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
