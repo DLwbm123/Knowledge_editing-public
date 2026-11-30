@@ -311,12 +311,15 @@ print(json.dumps(dict(complete=json.loads(done.read_text()) if done.is_file() el
     else:
         raise TimeoutError('Follow-up result not ready before the closeout budget')
     if mode=='fe':
-        outputs=remote(config,"print((root/'outputs.private.jsonl').read_text())")
-        result=fe(config,[json.loads(line) for line in outputs.splitlines()])
+        outputs=remote(config,"print((root/'outputs.private.jsonl').read_text(),end='')")
+        rows=[json.loads(line) for line in outputs.removesuffix('\n').split('\n')]
+        if len(rows)!=info['complete']['generated_events']:
+            raise ValueError('Frozen output count differs from the completion receipt')
+        result=fe(config,rows)
         lines=fe_text(result)
     else:
         data=json.loads(remote(config,'''
-print(json.dumps(dict(runs={d:[json.loads(line) for line in (root/d/'metrics0.jsonl').read_text().splitlines()]
+print(json.dumps(dict(runs={d:[json.loads(line) for line in (root/d/'metrics0.jsonl').open()]
                           for d in ('m0','m1','m2')},
                  owners={item['owner']:dict(split=item['split'],image=item['source']['source_rows'][0]['image_sha256'])
                          for item in json.loads((root/'panel.json').read_text())})))
