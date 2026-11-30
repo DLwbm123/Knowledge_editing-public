@@ -326,9 +326,11 @@ def confirm(decision_file, out):
     for r,o,kind,d,cluster in cohort(rows,outcome,anchors,holdout):
         p4=d['arms'].get('P4')
         if kind=='T2G' and p4:
+            history=dict(d.get('historical_core',{}),
+                         Base=marks.get(d['arms']['Base']['score_id']))
             wider[r.get('variant') or 'unclassified'].append(dict(cluster=cluster,
-                R0=dict(core=marks.get(p4['score_id'])),history=d.get('historical_core',{})))
-    subgroup={k:dict(events=len(v),**{arm:historical_pairs(v,arm) for arm in ('MDU150','BE')})
+                R0=dict(core=marks.get(p4['score_id'])),history=history))
+    subgroup={k:dict(events=len(v),**{arm:historical_pairs(v,arm) for arm in ('MDU150','BE','Base')})
               for k,v in wider.items()}
     save(out,dict(readout=lock['chosen'],threshold=limit,calibration_images=19,excluded=exclusion,
                   panels=report,nonpilot_t2g=subgroup,selection_commit=receipt['commit'],

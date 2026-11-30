@@ -9,7 +9,7 @@ import time
 from .g0_closeout import read, remote, write
 
 
-def publish(config, files, message, verify):
+def publish(config, files, message, verify, summary_note=None):
     tree=Path(config['worktree'])
     env=dict(os.environ,GIT_TERMINAL_PROMPT='0')
     env.pop('NO_PROXY',None)
@@ -20,6 +20,13 @@ def publish(config, files, message, verify):
 
     with Path(config['git_lock']).open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        if summary_note:
+            summary='reports/med_mdu150_t2g_supplement_v1_20261106/PROJECT_SUMMARY_ZH.md'
+            text=(tree/summary).read_text()
+            marker='### 5.19 P4 全库评测'
+            assert text.count(marker)==1
+            files=dict(files)
+            files[summary]=text.replace(marker,summary_note+'\n\n'+marker)
         for path,content in files.items():
             (tree/path).write_text(content)
         git('add','--',*files)
@@ -79,7 +86,7 @@ def report(result):
              '| 非试点 T2G | 对照 | 配对支持 | 修复 / 损失 | 差值 | 95% 区间 |',
              '|---|---|---:|---:|---:|---:|']
     for role,v in result['nonpilot_t2g'].items():
-        for arm in ('MDU150','BE'):
+        for arm in ('MDU150','BE','Base'):
             q=v[arm]
             interval=q['ci95']
             ci='未知' if interval is None else f'[{d(interval[0])}, {d(interval[1])}]'
@@ -131,9 +138,11 @@ os.execvp('python3',['python3','-c',program])
     output['core_coverage_all']=dict(valid=result['core_valid'],total=result['core_payloads'])
     write('result.json',output)
     agg=stem+'G0_T1G_RESULTS.json'
+    verdict='通过全部预设判据' if output['confirmed'] else '未通过全部预设判据'
+    note=f'G0-T1G 的图像门控{verdict}。[全库确证报告](../med_scope_subspace_v1_20261128/G0_T1G_REPORT_ZH.md)'
     rev=publish(config,{agg:json.dumps(output,ensure_ascii=False,indent=2,allow_nan=False)+'\n',
                 stem+'G0_T1G_REPORT_ZH.md':report(output)},
-                'Report holdout G0 T1G and nonpilot P4 comparisons',agg)
+                'Report holdout G0 T1G and nonpilot P4 comparisons',agg,note)
     write('published.json',dict(commit=rev,confirmed=output['confirmed']))
 
 
