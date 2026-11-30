@@ -567,7 +567,7 @@ V-U 的读入全程冻结。V-U-ft 的最大主角度在 30 条编辑中的中�
 
 ### 5.19 P4 全库评测
 
-GPU 推理已完成。暂定结果仅含 481/3,251 个历史 CORE 判定，新增评分待补齐。[暂定报告](../med_scope_subspace_v1_20261128/P4_FULLBANK_ZH.md)
+GPU 执行完成，CORE 判定覆盖 3251/3251。[阶段报告](../med_scope_subspace_v1_20261128/P4_FULLBANK_ZH.md)
 
 ## 6. GitHub 和复现入口
 
