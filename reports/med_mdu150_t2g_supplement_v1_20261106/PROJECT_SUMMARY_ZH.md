@@ -561,6 +561,10 @@ V-U 的读入全程冻结。V-U-ft 的最大主角度在 30 条编辑中的中�
 
 探索性判定为 **C**。选定确证门控为 无。逐项准入、留出事件配对统计及误路由结果见报告。[G0 报告](../med_scope_subspace_v1_20261128/G0_REPORT_ZH.md)
 
+### 5.18.1 G0-T1G 预登记与全库逐字复核
+
+按试点登记图像键选择与全库独立校准。冻结输出按实际 R0 和固定专家口径核对。L3 等待完整 CORE 对照和方法决定。[门控预登记](../med_scope_subspace_v1_20261128/G0_T1G_PREREG_ZH.md) · [全库逐字复核](../med_scope_subspace_v1_20261128/P4_EXACT_AUDIT_ZH.md)
+
 ### 5.19 P4 全库评测
 
 GPU 推理已完成。暂定结果仅含 481/3,251 个历史 CORE 判定，新增评分待补齐。[暂定报告](../med_scope_subspace_v1_20261128/P4_FULLBANK_ZH.md)
