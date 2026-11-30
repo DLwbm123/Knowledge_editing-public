@@ -130,6 +130,8 @@ def cohort(rows, prediction, anchors, eligible, blocked=None):
 def audit(out):
     _,root,_,rows,anchors,pilot,_,_=setup()
     prediction=outputs(root,{r['id'] for r in rows})
+    native={o:r['answer'] for r in rows for o,role in r.get('memberships',[]) if role=='T0'}
+    assert len(native)==150
     counts=defaultdict(Counter)
     local=defaultdict(list)
     for row in rows:
@@ -152,6 +154,9 @@ def audit(out):
                 for kind in kinds:
                     x=counts[part,kind]
                     x['events']+=1
+                    if role=='T2G' and row.get('answer') is not None:
+                        x['registered_gold_support']+=1
+                        x['registered_gold_equals_native_target']+=norm(row['answer'])==norm(native[owner])
                     if owner not in anchors:
                         continue
                     target=anchors[owner]['answer']
