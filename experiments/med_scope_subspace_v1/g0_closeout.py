@@ -43,6 +43,8 @@ def batched_core(config, root, pending, epoch, workers):
         subprocess.run(['python3','-'],input=code,text=True,cwd=root,env=env,stdout=log,stderr=subprocess.STDOUT,
                        timeout=max(1,config['deadline']-time.time()),check=True)
     result = read(root/'DECISIONS.json')
+    if not read(root/'COMPLETE.json')['new_attempt_items']:
+        raise RuntimeError('No CORE requests passed the isolated preflight')
     return {k:r['core_correct'] for k,r in result['decisions'].items()}
 
 

@@ -5,6 +5,7 @@ import fcntl
 import os
 from pathlib import Path
 import random
+import re
 import statistics
 import subprocess
 import sys
@@ -262,17 +263,30 @@ def deliver(config,result,lines):
         return subprocess.check_output(['git',*args],cwd=tree,env=env,text=True).strip()
     with Path(config['git_lock']).open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        previous = read(tree/raw) if (tree/raw).exists() else None
+        if previous is not None and (previous.get('scoring_status')!='PROVISIONAL'
+                or previous['core_valid']>=result['core_valid']):
+            raise ValueError('A new report must improve on the provisional coverage')
         write(tree/raw,result)
         (tree/report).write_text('\n'.join([*lines,f'[聚合结果]({raw.name})','']))
         text=(tree/summary).read_text()
         header='### 5.19 P4 全库评测' if stage=='FE' else '### 5.20 Lingshu L2'
         marker='### 5.20 Lingshu L2' if stage=='FE' and '### 5.20 Lingshu L2' in text else '## 6. GitHub 和复现入口'
-        assert header not in text and text.count(marker)==1
-        (tree/summary).write_text(text.replace(marker,
-            f'{header}\n\nGPU 执行与 CORE 配对结果已归档。[阶段报告](../med_scope_subspace_v1_20261128/{report.name})\n\n'+marker))
+        note=(f'{header}\n\nGPU 执行完成，CORE 判定覆盖 {result["core_valid"]}/{result["core_payloads"]}。'
+              f'[阶段报告](../med_scope_subspace_v1_20261128/{report.name})\n\n')
+        if previous is not None:
+            before, after = text.split(header+'\n',1)
+            match = re.search(r'^#{2,3} ',after,re.MULTILINE)
+            if match is None:
+                raise ValueError('Missing section after the provisional report')
+            text=before+note+after[match.start():]
+        else:
+            assert header not in text and text.count(marker)==1
+            text=text.replace(marker,note+marker)
+        (tree/summary).write_text(text)
         git('add','--',str(raw),str(report),str(summary))
         git('diff','--cached','--check')
-        git('commit','-m',f'Report completed {stage} follow-up')
+        git('commit','-m',f'Report {stage} follow-up and verified scoring coverage')
         git('-c','http.proxy=http://127.0.0.1:7897','-c','http.version=HTTP/1.1','push','origin',
             'HEAD:refs/heads/experiment/med150-20261027')
         commit=git('rev-parse','HEAD')

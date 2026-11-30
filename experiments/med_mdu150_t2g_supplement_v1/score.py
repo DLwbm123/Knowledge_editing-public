@@ -6,6 +6,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import threading
 import time
 import traceback
@@ -56,11 +57,14 @@ def main():
     write('BATCH_MANIFEST.json',dict(batches=batches,batch_categories=batch_categories,original_valid_reused=None,history_unverified=count,
         conflict_adjudication=0,known_failed=0,maximum_new_attempt_items=count,automatic_retry=False))
     write('DECISIONS.json',dict(decisions=decisions,unknown=unknown))
+    scratch = TemporaryDirectory(prefix='.q.',dir='/private/tmp')
+    execution = Path(scratch.name)
 
     def execute(batch):
         nonlocal charged
         bid = batch['batch_id']
-        bundle, work, sibling = ROOT / 'batches' / bid, ROOT / 'work' / bid, ROOT / 'sibling'
+        # Keep the model's visible files outside the blocklisted project directory.
+        bundle, work, sibling = ROOT / 'batches' / bid, execution / 'work' / bid, execution / 'sibling'
         for path in (bundle / 'operator/execution_evidence', bundle / 'operator/responses', bundle / 'judge_only', work, sibling):
             path.mkdir(parents=True, exist_ok=True)
         try:
@@ -120,6 +124,7 @@ def main():
                                         total_batches=len(futures), attempt_items=charged, unknown=len(unknown)))
     if set(payloads) != set(decisions) | set(unknown):
         raise ValueError('Scoring coverage mismatch')
+    scratch.cleanup()
     write('COMPLETE.json', dict(time=time.time(),status='COMPLETE' if not unknown else 'INCOMPLETE',
         target_payloads=count,original_valid_reused=None,conflict_adjudication=0,
         history_unverified=count,new_attempt_items=charged,unknown=len(unknown)))
