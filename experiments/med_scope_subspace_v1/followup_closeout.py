@@ -290,14 +290,14 @@ def main():
         try:
             info=json.loads(remote(config,'''
 done=root/'complete.json'
-log=root/'log'
+log=root/payload['log']
 exit=root/'work.exit.json'
 started=root/'started.json'
 print(json.dumps(dict(complete=json.loads(done.read_text()) if done.is_file() else None,
                       failure=log.is_file() and 'Traceback' in log.read_text(),
                       exit=json.loads(exit.read_text()) if exit.is_file() else None,
                       started=json.loads(started.read_text())['started'] if started.is_file() else None)))
-'''))
+''',dict(log=config.get('remote_log','log'))))
         except (OSError,subprocess.SubprocessError):
             time.sleep(60)
             continue

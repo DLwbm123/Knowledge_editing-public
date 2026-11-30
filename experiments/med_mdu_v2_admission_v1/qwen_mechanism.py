@@ -26,6 +26,22 @@ def main(root):
         raise ValueError('Frozen mechanism panel differs')
     all_entries = json.loads(panel)
     entries = all_entries[lane::plan.get('lanes',2)]
+    metrics = root / f'metrics{lane}.jsonl'
+    resume = os.environ.get('Q_RESUME') == '1'
+    completed = []
+    if resume:
+        if preflight or 'digest' not in plan:
+            raise ValueError('Resume requires a fixed formal panel')
+        completed = [json.loads(line)['owner'] for line in metrics.read_text().splitlines()]
+        if completed != [row['owner'] for row in entries[:len(completed)]]:
+            raise ValueError('Metrics do not match the frozen cohort prefix')
+        saved = {int(p.stem) for p in (root/'weights').glob('*.pt')}
+        if saved != set(completed):
+            raise ValueError('Checkpoint and completed metrics rosters differ')
+        for row in entries[:len(completed)]:
+            state = torch.load(root/'weights'/f"{row['owner']}.pt",map_location='cpu',weights_only=True)
+            if state['seed'] != row['source']['seed'] or state['steps'] != steps:
+                raise ValueError('Retained checkpoint differs from the locked edit')
     assert all(r['base_core'] is False and r['base_eos'] for r in entries)
     assert len(entries) and torch.cuda.device_count() == 1
     torch.cuda.set_per_process_memory_fraction(plan['limit_bytes'][lane] /
@@ -55,7 +71,7 @@ def main(root):
         return processor(text=[prompt], images=[image], return_tensors='pt').to(device)
 
     @torch.no_grad()
-    def teacher_inputs(raw, answer):
+    def teacher_inputs(raw, answer, verify=False):
         token_ids = processor.tokenizer(answer, add_special_tokens=False).input_ids + [eos]
         target = torch.tensor([token_ids], dtype=torch.long, device=device)
         assert target.numel() > 1
@@ -71,9 +87,16 @@ def main(root):
         assert vision.size(0) == int(mask.sum())
         embeds[mask] = vision
         labels = torch.cat((torch.full_like(prompt, -100), target), dim=-1)
-        return full.size(-1) - target.size(-1), target, labels, dict(
+        kwargs = dict(
             inputs_embeds=embeds, attention_mask=valid, position_ids=positions, use_cache=False,
             return_dict=True)
+        if verify:
+            # Different BF16 attention lengths can round the same causal prefix differently.
+            native = model(**dict(raw,input_ids=full,attention_mask=valid,position_ids=positions),
+                           use_cache=False,output_hidden_states=True).hidden_states[-1]
+            reconstructed = model.model(**kwargs).last_hidden_state
+            torch.testing.assert_close(reconstructed, native, rtol=0, atol=0)
+        return prompt.size(-1), target, labels, kwargs
 
     def teacher(batch, hook=None):
         budget()
@@ -103,8 +126,8 @@ def main(root):
     print('MODEL_READY', flush=True)
     if not preflight:
         (root / 'weights').mkdir(exist_ok=True)
-    with (root / f'metrics{lane}.jsonl').open('x', buffering=1) as out:
-        for entry in entries:
+    with metrics.open('a' if resume else 'x', buffering=1) as out:
+        for entry in entries[len(completed):]:
             budget()
             source = entry['source']
             owner, seed = entry['owner'], source['seed']
@@ -118,13 +141,16 @@ def main(root):
             refs = source['source_rows']
             assert [r['audit_role'] for r in refs] == ['NATIVE', 'FIT', 'FIT', 'FIT', 'FIT']
             raw = [encode(image, r['question']) for r in refs]
-            train = [teacher_inputs(r, b['reference']) for r, b in zip(raw, refs, strict=True)]
+            locked_panel = 'digest' in plan
+            train = [teacher_inputs(r, b['reference'],verify=locked_panel and i==0)
+                     for i,(r,b) in enumerate(zip(raw,refs,strict=True))]
             expert = QwenExpert(seed).to(device)
-            with torch.no_grad():
-                pos, _, _, _ = train[0]
-                plain = model(**raw[0], use_cache=False).logits[:, pos - 1].float()
-                reconstructed = teacher(train[0])[:, 0]
-                assert torch.allclose(plain, reconstructed, rtol=0.002, atol=0.02)
+            if not locked_panel:
+                with torch.no_grad():
+                    pos, _, _, _ = train[0]
+                    plain = model(**raw[0], use_cache=False).logits[:, pos - 1].float()
+                    reconstructed = teacher(train[0])[:, 0]
+                    assert torch.allclose(plain, reconstructed, rtol=0.002, atol=0.02)
             a, b = expert.parameter_groups()
             opt = torch.optim.Adam([dict(params=a, lr=1e-4), dict(params=b, lr=1e-3)])
             hook = MedTraceLayerHook(layer, expert)
@@ -190,8 +216,9 @@ def main(root):
                                  allow_nan=False), file=out)
             finally:
                 hook.detach()
-    assert counts['updates'] == len(entries) * steps
-    (root / f'done{lane}.json').write_text(json.dumps(dict(counts, owners=len(entries),
+    counts['reused_updates'] = len(completed)*steps
+    assert counts['updates'] + counts['reused_updates'] == len(entries) * steps
+    (root / f'done{lane}.json').write_text(json.dumps(dict(counts, owners=len(entries), reused=len(completed),
         peak_reserved_bytes=torch.cuda.max_memory_reserved())))
 
 

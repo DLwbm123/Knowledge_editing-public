@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import signal
 import statistics
+import sys
 import time
 
 from .run_s0 import record, run_group
@@ -48,6 +49,7 @@ def help_training(setup):
 def main():
     setup = json.loads(Path('queue.json').read_text())
     kind = setup['stage']
+    resume = kind=='l2' and sys.argv[1:]==['--resume']
     if kind=='fe':
         prerequisite = Path(setup['prerequisite'])
         while not prerequisite.is_file():
@@ -60,18 +62,24 @@ def main():
         assert json.loads(prerequisite.read_text())['owners']==112
     elif not Path('g0_delivered.json').is_file():
         raise ValueError('L2 is queued behind G0 delivery')
-    elif setup.get('training'):
+    elif setup.get('training') and not resume:
         try:
             help_training(setup)
         except (RuntimeError,TimeoutError) as error:
             record('allocation_failure.json',dict(error=str(error)))
-    started = time.time()
-    deadline = started+setup['run_seconds']
+    if resume:
+        clock = json.loads(Path('started.json').read_text())
+        deadline = clock['deadline']
+    else:
+        started = time.time()
+        deadline = started+setup['run_seconds']
+        record('started.json',dict(started=started,deadline=deadline))
+    if deadline-time.time()<=90:
+        raise TimeoutError('Original follow-up deadline is too close')
     def expired(_number, _frame):
         raise TimeoutError('Follow-up deadline')
     signal.signal(signal.SIGALRM,expired)
-    signal.alarm(setup['run_seconds']-30)
-    record('started.json',dict(started=started,deadline=deadline))
+    signal.alarm(int(deadline-time.time())-30)
     contract = dict(outputs=str(Path.cwd().parent),p_weights=setup['pilot_weights'],
         deadline=deadline-60,memory_bytes=56_623_104_000,max_forwards=70000,max_generations=10000)
     if kind=='fe':
@@ -86,18 +94,28 @@ def main():
         parent = Path.cwd()
         for name, checkpoint in setup['models'].items():
             subfolder=parent/name
-            subfolder.mkdir()
+            continuing = resume and subfolder.is_dir()
+            if continuing and (subfolder/'done0.json').exists():
+                continue
+            if not continuing:
+                subfolder.mkdir()
             os.chdir(subfolder)
-            shutil.copyfile(parent/panel,'panel.json')
-            record('protocol.json',dict(lanes=1,digest=digest,limit_bytes=[contract['memory_bytes']],deadline=deadline))
-            record('config.json',contract)
+            if continuing:
+                if not checkpoint or json.loads(Path('work.exit.json').read_text())['codes']!=[1]:
+                    raise ValueError('Unexpected stage state for checkpointed recovery')
+                os.environ['Q_RESUME']='1'
+            else:
+                shutil.copyfile(parent/panel,'panel.json')
+                record('protocol.json',dict(lanes=1,digest=digest,limit_bytes=[contract['memory_bytes']],deadline=deadline))
+                record('config.json',contract)
+                os.environ.pop('Q_RESUME',None)
             os.environ['Q_LANE']='0'
             if checkpoint:
                 os.environ['QWEN_MODEL_CHECK']=checkpoint
                 entry='experiments.med_mdu_v2_admission_v1.qwen_mechanism'
             else:
                 entry='experiments.med_scope_subspace_v1.lingshu_l2'
-            run_group('work',[['measure']],[7],deadline,setup['storage_cap']//3,entrypoint=entry)
+            run_group('retry' if continuing else 'work',[['measure']],[7],deadline,setup['storage_cap']//3,entrypoint=entry)
             os.chdir(parent)
         record('complete.json',dict(arms=len(setup['models']),editors=116,ended=time.time()))
 
