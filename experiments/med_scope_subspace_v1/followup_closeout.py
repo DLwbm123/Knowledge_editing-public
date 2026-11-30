@@ -174,7 +174,7 @@ os.environ.update(context)
 os.environ['CUDA_VISIBLE_DEVICES']=''
 code=payload.pop('code')
 panel=payload.pop('mechanism')
-subprocess.run(['python3','-'],input=code+'\ninputs='+repr(panel)+'\nsummarize(inputs)\n',
+subprocess.run(['python3','-'],input=code+'\\ninputs='+repr(panel)+'\\nsummarize(inputs)\\n',
                text=True,check=True)
 ''',dict(mechanism=mechanism,code=config['regression_code'])))
     return dict(stage='L2',editors=116,core_payloads=len(payloads),core_valid=len(marks),
@@ -272,6 +272,8 @@ def deliver(config,result,lines):
         text=(tree/summary).read_text()
         header='### 5.19 P4 全库评测' if stage=='FE' else '### 5.20 Lingshu L2'
         marker='### 5.20 Lingshu L2' if stage=='FE' and '### 5.20 Lingshu L2' in text else '## 6. GitHub 和复现入口'
+        if stage=='L2' and '### 5.21 不变判别范围子空间 V0' in text:
+            marker='### 5.21 不变判别范围子空间 V0'
         note=(f'{header}\n\nGPU 执行完成，CORE 判定覆盖 {result["core_valid"]}/{result["core_payloads"]}。'
               f'[阶段报告](../med_scope_subspace_v1_20261128/{report.name})\n\n')
         if previous is not None:
@@ -284,7 +286,8 @@ def deliver(config,result,lines):
             assert header not in text and text.count(marker)==1
             text=text.replace(marker,note+marker)
         (tree/summary).write_text(text)
-        git('add','--',str(raw),str(report),str(summary))
+        sources = ('experiments/med_scope_subspace_v1/followup_closeout.py',) if stage=='L2' else ()
+        git('add','--',str(raw),str(report),str(summary),*sources)
         git('diff','--cached','--check')
         git('commit','-m',f'Report {stage} follow-up and verified scoring coverage')
         git('-c','http.proxy=http://127.0.0.1:7897','-c','http.version=HTTP/1.1','push','origin',
