@@ -565,6 +565,8 @@ V-U 的读入全程冻结。V-U-ft 的最大主角度在 30 条编辑中的中�
 
 按试点登记图像键选择与全库独立校准。冻结输出按实际 R0 和固定专家口径核对。L3 等待完整 CORE 对照和方法决定。[门控预登记](../med_scope_subspace_v1_20261128/G0_T1G_PREREG_ZH.md) · [全库逐字复核](../med_scope_subspace_v1_20261128/P4_EXACT_AUDIT_ZH.md)
 
+G0-T1G 的图像门控未通过全部预设判据。[全库确证报告](../med_scope_subspace_v1_20261128/G0_T1G_REPORT_ZH.md)
+
 ### 5.19 P4 全库评测
 
 GPU 执行完成，CORE 判定覆盖 3251/3251。[阶段报告](../med_scope_subspace_v1_20261128/P4_FULLBANK_ZH.md)
