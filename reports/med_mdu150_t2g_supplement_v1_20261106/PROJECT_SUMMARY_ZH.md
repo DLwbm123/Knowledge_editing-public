@@ -581,6 +581,8 @@ V0 测试全局干扰协方差能否把命题、病例与证据三个判别轴�
 
 V0 已完成，分支为 **R**。[V0 报告](../med_scope_subspace_v1_20261128/INVARIANT_V0_REPORT_ZH.md) · [冻结结果](../med_scope_subspace_v1_20261128/INVARIANT_V0_RESULTS.json)
 
+V0′ 病例与证据两轴试点判为 **Q′**。 [REPORT 报告](../med_scope_subspace_v1_20261128/INVARIANT_V0PRIME_REPORT_ZH.md)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |

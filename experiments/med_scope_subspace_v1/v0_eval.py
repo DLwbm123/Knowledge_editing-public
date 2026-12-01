@@ -60,16 +60,18 @@ def summary(values, decisions):
                 opened=int(decisions.sum()), rate=float(decisions.mean()))
 
 
-def axis_metrics(matrix, axis, rows, group, owner_columns):
+def axis_metrics(matrix, axis, rows, group, owner_columns, *, threshold=None, calibration=None):
     k = AXES.index(axis)
     own = matrix[np.arange(len(rows)), owner_columns, k]
-    blocks = defaultdict(list)
-    for i in group[CAL[k]]:
-        blocks[rows[i]['owner']].append(float(matrix[i, :, k].max()))
-    assert len(blocks) == 15
-    maxima = [max(v) for v in blocks.values()]
-    threshold = max(maxima)
-    opened = own > threshold
+    if calibration is None:
+        blocks = defaultdict(list)
+        for i in group[CAL[k]]:
+            blocks[rows[i]['owner']].append(float(matrix[i, :, k].max()))
+        assert len(blocks) == 15
+        threshold = max(max(v) for v in blocks.values())
+        calibration = dict(groups=len(blocks), alpha=.1, rank=15)
+    limit = threshold if threshold is not None else float('inf')
+    opened = own > limit
     clusters = np.array([r['cluster'] for r in rows])
 
     def union(keys):
@@ -106,7 +108,7 @@ def axis_metrics(matrix, axis, rows, group, owner_columns):
         'different/original': ('hold_ind','cal_ind','n5a'),
     }
     return dict(auc=measures, kappa=kappa, threshold=threshold,
-                calibration=dict(groups=len(maxima), alpha=.1, rank=15),
+                calibration=calibration,
                 families={key:summary(own[ix],opened[ix]) for key,ix in group.items()},
                 cross={key:summary(own[union(keys)],opened[union(keys)]) for key,keys in cells.items()},
                 checks={k:bool(v) for k,v in checks.items()}, passed=all(checks.values()),
