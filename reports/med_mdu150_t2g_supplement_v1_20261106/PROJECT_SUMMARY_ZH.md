@@ -583,6 +583,8 @@ V0 已完成，分支为 **R**。[V0 报告](../med_scope_subspace_v1_20261128/I
 
 V0′ 病例与证据两轴试点判为 **Q′**。 [REPORT 报告](../med_scope_subspace_v1_20261128/INVARIANT_V0PRIME_REPORT_ZH.md)
 
+MDU150 固定专家触发审计已完成。 [AUDIT 报告](../med_scope_subspace_v1_20261128/INVARIANT_V0PRIME_AUDIT_ZH.md)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
