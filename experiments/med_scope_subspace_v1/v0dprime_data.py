@@ -185,13 +185,13 @@ def vision_pooler(config,field):
     model.to('cuda:0')
 
     @torch.inference_mode()
-    def embed(image):
+    def embed(image,pool=field):
         pixels=process_images([image],processor,cfg)
         assert isinstance(pixels,torch.Tensor) and pixels.shape[0]==1
         output=model(pixels.to(device='cuda:0',dtype=torch.float16),output_hidden_states=True)
         clip=output.hidden_states[-2][0].float()
         assert clip.shape[-1]==1024 and clip.size(0)>1
-        return (clip[0] if field=='VC' else clip[1:].mean(0)).half().cpu()
+        return (clip[0] if pool=='VC' else clip[1:].mean(0)).half().cpu()
 
     return embed
 

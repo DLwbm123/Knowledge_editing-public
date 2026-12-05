@@ -44,6 +44,31 @@ def rank_report(row, ranked, radii, distance, active, bank):
                 eligible={str(k):rank<=k and active and in_radius and owner in bank for k in CANDIDATES})
 
 
+def ranker(runtime):
+    from m3bench_repro.editors.routing import distances
+
+    router=runtime.r0
+    owner_by_slot=[runtime.by_edit[edit] for edit in router.logical_ids]
+    assert len(owner_by_slot)==150 and router.distance=='euclidean'
+    radius=dict(zip(owner_by_slot,router.radii,strict=True))
+    keys=router._key_matrix(runtime.device)
+    runtime.model.half()
+
+    @torch.inference_mode()
+    def rank(row):
+        runtime.budget()
+        batch=runtime.runtime.build_question_batch(runtime.record(row))
+        assert batch.image_sha256==row['image_sha256']
+        q=runtime.runtime.extract_layer_input_key(batch,module_path=runtime.routing_layer,pooling='mean')
+        dist=distances(keys,q,router.distance)
+        order=torch.argsort(dist,stable=True)
+        ranked=[owner_by_slot[i] for i in order.tolist()]
+        values=dist[order].tolist()
+        return ranked,values,values[0]<=radius[ranked[0]]
+
+    return radius,rank
+
+
 def collect(config):
     from .runtime import FrozenRuntime
 
@@ -62,36 +87,20 @@ def collect(config):
     queue=[*front,*[k for k in distinct if k not in set(front)]]
     runtime=FrozenRuntime(Path.cwd(),dict(outputs=str(Path.cwd().parent),deadline=config['deadline']-60,
                          memory_bytes=config['full_memory'],max_forwards=len(queue),max_generations=0))
-    from m3bench_repro.editors.routing import distances
-
-    router=runtime.r0
-    owner_by_slot=[runtime.by_edit[edit] for edit in router.logical_ids]
-    assert len(owner_by_slot)==150 and set(bank)<=set(owner_by_slot) and router.distance=='euclidean'
-    radius=dict(zip(owner_by_slot,router.radii,strict=True))
-    keys=router._key_matrix(runtime.device)
+    radius,rank=ranker(runtime)
+    assert set(bank)<=set(radius)
     result={}
     focus_rows=[]
-    runtime.model.half()
-    with torch.inference_mode():
-        for j,key in enumerate(queue,1):
-            r=rows[distinct[key]]
-            runtime.budget()
-            batch=runtime.runtime.build_question_batch(runtime.record(r))
-            assert batch.image_sha256==key[0]
-            q=runtime.runtime.extract_layer_input_key(batch,module_path=runtime.routing_layer,pooling='mean')
-            dist=distances(keys,q,router.distance)
-            order=torch.argsort(dist,stable=True)
-            ranked=[owner_by_slot[i] for i in order.tolist()]
-            values=dist[order].tolist()
-            active=values[0]<=radius[ranked[0]]
-            result[key]=(ranked,values,active)
-            if j<=len(front):
-                focus_rows.append(rank_report(r,ranked,radius,values,active,bank))
-                if j==len(front):
-                    save('focus.json',dict(rows=focus_rows))
-                    print('FOCUS_READY',len(focus_rows),flush=True)
-            if j<=3 or j%50==0:
-                print('PROGRESS',j,len(queue),flush=True)
+    for j,key in enumerate(queue,1):
+        r=rows[distinct[key]]
+        ranked,values,active=result[key]=rank(r)
+        if j<=len(front):
+            focus_rows.append(rank_report(r,ranked,radius,values,active,bank))
+            if j==len(front):
+                save('focus.json',dict(rows=focus_rows))
+                print('FOCUS_READY',len(focus_rows),flush=True)
+        if j<=3 or j%50==0:
+            print('PROGRESS',j,len(queue),flush=True)
     ranks=[]; values=[]; active=[]
     by_role=defaultdict(Counter)
     for r,old in zip(rows,archive,strict=True):
