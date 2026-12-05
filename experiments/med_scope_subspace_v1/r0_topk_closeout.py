@@ -29,7 +29,7 @@ def tables(result):
                 f"{prior['T1G/blur']['correct']}/19 | {prior['T1G']['correct']}/99 | "
                 f"{prior['positive']['wrong']}/219 | 0/15、0/15、0/16 |")
     for k,m in result['methods'].items():
-        for arm,key in (('shared','共用'),('calibrated','独立校准')):
+        for arm,key in (('shared','共用'),('calibrated','各自校准')):
             x=m['metrics'][arm]
             tv=result['shared_threshold'] if arm=='shared' else m['calibration']['threshold']
             limit='−∞' if tv is None else f'{tv:.4f}'
