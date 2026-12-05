@@ -722,6 +722,20 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 [预登记](../med_scope_subspace_v1_20261128/ANALYTIC_SINGLE_CORE_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/ANALYTIC_SINGLE_CORE_REPORT_ZH.md) · [聚合结果](../med_scope_subspace_v1_20261128/ANALYTIC_SINGLE_CORE_RESULTS.json)
 
+### 5.31 真错间接问法上的 G4 局部性预算试点
+
+筛查 24 条官方间接题，5 条复现 MED 明确错答。两轮保留原问/FIT 整句的训练包装均无真错支持，直接改写句法后纳入 2 个来源。固定 MED 初态，只更新 G4，闭式与同核 Adam 共用逐题真实 KL 预算。
+
+| 方法 | 官方间接一致 | 原问 | FIT | 留出独立题与 Base 一致 | 留出独立题 Base KL 中位数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 原 MED | 0/2 | 2/2 | 8/8 | 1/2 | 0.029363 |
+| 闭式解 | 0/2 | 2/2 | 8/8 | 1/2 | 0.030382 |
+| 同核 Adam | 0/2 | 2/2 | 8/8 | 1/2 | 0.030092 |
+
+两条 G4 可行性探针均在共同预算内抬高正确答案分数，训练题平均 +0.1371 nats/token。官方留出上的正确答案分数平均变化为闭式 +0.2203、同核 Adam +0.1637，实际修复均为 0/2，原拒答均维持。原问和 FIT 保持；拟合侧两臂通过同一硬预算，留出独立题的 Base KL 中位数均略升，未达到预登记的联合改进条件。
+
+[预登记](../med_scope_subspace_v1_20261128/ANALYTIC_HARD_BUDGET_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/ANALYTIC_HARD_BUDGET_REPORT_ZH.md) · [聚合结果](../med_scope_subspace_v1_20261128/ANALYTIC_HARD_BUDGET_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
