@@ -707,6 +707,21 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 [预登记](../med_scope_subspace_v1_20261128/INVARIANT_LOCAL_GEOMETRY_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/INVARIANT_LOCAL_GEOMETRY_REPORT_ZH.md) · [结果 JSON](../med_scope_subspace_v1_20261128/INVARIANT_LOCAL_GEOMETRY_RESULTS.json)
 
+### 5.30 MED 单输入核闭式修正试点
+
+8 个不同来源的 MED 专家共享训练问法与初态，只更新输入 TT 的 G4。原问与 FIT 的保护三臂一致，同图独立 KL 在一条闭式臂中移除。
+
+| 方法 | 留出间接一致 / NLL | 官方间接一致 / NLL | 原问一致 | FIT 一致 | 留出独立 Base KL 中位数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 原 MED | 16/16 / 0.0024 | 5/8 / 0.1033 | 8/8 | 32/32 | 0.001511 |
+| 闭式＋同图 KL | 16/16 / 0.0036 | 3/8 / 0.1191 | 8/8 | 32/32 | 0.001024 |
+| 同核 Adam | 16/16 / 0.0028 | 3/8 / 0.1091 | 8/8 | 32/32 | 0.001188 |
+| 闭式无同图 KL | 16/16 / 0.0022 | 5/8 / 0.0902 | 8/8 | 32/32 | 0.001517 |
+
+原 MED 的两个留出间接句型族已达 16/16，三臂无新增命中。带保护的闭式解和同核 Adam 在较难的官方间接题均修复 0、损失 2。相对无同图 KL 的闭式解，保护臂将留出独立题的 Base 前缀 KL 中位数由 0.001517 降至 0.001024，逐图均值差 −0.00177，95% 区间 [−0.00360, −0.00024]。全部保持原问 8/8 和 FIT 32/32，独立题均无编辑目标原文误触发。试点未达预设的留出间接问法改进条件。
+
+[预登记](../med_scope_subspace_v1_20261128/ANALYTIC_SINGLE_CORE_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/ANALYTIC_SINGLE_CORE_REPORT_ZH.md) · [聚合结果](../med_scope_subspace_v1_20261128/ANALYTIC_SINGLE_CORE_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
