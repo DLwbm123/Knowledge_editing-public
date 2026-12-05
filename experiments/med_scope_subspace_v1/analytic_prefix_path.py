@@ -100,13 +100,15 @@ def forced_probe(runtime,row,expert,gold,k):
 
 
 class LocalCorrection:
-    def __init__(self,runtime,bundle,state):
+    def __init__(self,runtime,bundle,state,core_name="G4"):
         self.runtime=runtime
         self.initial=state
         self.expert=runtime.expert(bundle['owner'],state)
         for p in self.expert.parameters():
             p.requires_grad_(False)
-        self.core=self.expert.G4.requires_grad_(True)
+        assert core_name in {"G3","G4"}
+        self.core_name=core_name
+        self.core=getattr(self.expert,core_name).requires_grad_(True)
         self.start=self.core.detach().clone()
         self.radius=MAX_NORM*float(self.start.norm())
         self.constraints=[]
@@ -195,7 +197,7 @@ class LocalCorrection:
                                              sum(e[0]['head_gaps'])/len(e[0]['head_gaps'])))
         assert self.check(best) is not None
         final={k:v.detach().cpu().clone() for k,v in self.expert.state_dict().items()}
-        assert set(final)==set(self.initial) and all(torch.equal(v,self.initial[k]) for k,v in final.items() if k!='G4')
+        assert set(final)==set(self.initial) and all(torch.equal(v,self.initial[k]) for k,v in final.items() if k!=self.core_name)
         return final,dict(initial=initial,best=result,bad_positions=bad,
                           tried=tried,accepted=passed)
 
