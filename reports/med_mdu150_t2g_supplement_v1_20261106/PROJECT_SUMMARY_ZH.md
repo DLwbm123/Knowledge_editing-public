@@ -585,6 +585,10 @@ V0′ 病例与证据两轴试点判为 **Q′**。 [REPORT 报告](../med_scope
 
 MDU150 固定专家触发审计已完成。 [AUDIT 报告](../med_scope_subspace_v1_20261128/INVARIANT_V0PRIME_AUDIT_ZH.md)
 
+### 5.22 V0″ 解析门控的模糊与专家库压力测试
+
+冻结 MDU150 写入器，在 30 与 142 专家库上对照低通及同配对的无低通。本轮判定 **Q″**。142 库中最高模糊病例轴放行为 19/19（C2），该候选正例误路由 17/219。[V0″ 报告](../med_scope_subspace_v1_20261128/INVARIANT_V0DPRIME_REPORT_ZH.md) · [聚合结果](../med_scope_subspace_v1_20261128/INVARIANT_V0DPRIME_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
