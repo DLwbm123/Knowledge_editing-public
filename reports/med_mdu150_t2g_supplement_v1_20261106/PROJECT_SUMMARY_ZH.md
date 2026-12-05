@@ -762,6 +762,12 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 两组从同一个 MED 初态更新 G3 与 G4，沿完整目标路径匹配真实 KL 预算。首 token 与 EOS 间隔、原问、FIT、留出局部性和优化步数见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_ANSWER_PATH_REPORT_ZH.md) 和 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_ANSWER_PATH_RESULTS.json)。
 
+### 5.35 Adam 拒步定位与冻结 MED 错答句型封存
+
+原网格重放全部 64 轮、320 个候选，接受 0 步。候选首个拒绝原因为 同图拟合独立题 2 KL 192，同图拟合独立题 1 KL 128。更细网格接受 8 步，首个接受比例为 0.03125。首 token 间隔 -5.9142 → -5.6612，实际整答一致 0/1，仍回避 1/1。原问 1/1、FIT 4/4。留出独立题与 Base 一致 0/1，KL 增量 +0.000528。
+
+60 条新问法中确认 **44 条** MED 错答并私有封存。主留出族为**开放式可判断性**，两条编辑分别有 **6**、**5** 条。新句型仅用冻结 MED 筛查，未用编辑后专家评测。见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_ADAM_REJECTION_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_ADAM_REJECTION_RESULTS.json)。
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
