@@ -756,6 +756,12 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 两条官方题均为已曝光诊断。表格含实际整答、拒答、原问/FIT、留出独立题 KL 和与 Base 一致。见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_CORE_TRANSFER_REPORT_ZH.md)与 [结果 JSON](../med_scope_subspace_v1_20261128/ANALYTIC_CORE_TRANSFER_RESULTS.json)。
 
+### 5.34 闭式写入的两关验证
+
+闭式组联合通过 **1/2**，Adam **1/2**。两组对已曝光官方题的自由生成整答一致分别为 1/2、1/2。闭式组未达到预登记的 2/2 联合判据，第二关按协议未开启。
+
+两组从同一个 MED 初态更新 G3 与 G4，沿完整目标路径匹配真实 KL 预算。首 token 与 EOS 间隔、原问、FIT、留出局部性和优化步数见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_ANSWER_PATH_REPORT_ZH.md) 和 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_ANSWER_PATH_RESULTS.json)。
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
