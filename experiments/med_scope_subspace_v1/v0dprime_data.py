@@ -161,22 +161,11 @@ def release_valid():
     assert read('solve_receipt.json')['solution']==digest('solve.pt')
 
 
-def collect_low(config,phase):
+def vision_pooler(config,field):
     import torch
-    from PIL import Image, ImageFilter
-    from transformers import CLIPImageProcessor,CLIPVisionModel
+    from transformers import CLIPImageProcessor, CLIPVisionModel
 
-    base=Path(config['base'])
-    assert config['prereg']
-    if phase=='eval':
-        release_valid()
-        receipt=read(base/'eval_features.json')
-        assert receipt['roster']==digest(base/'eval.private.json')==original(base)['data']['evaluation']
-        source=read(base/'eval.private.json')
-        images={r['image_sha256']:r for r in source}
-    else:
-        assert read('training_roster.json')['digest']==digest('training.private.json')
-        images=read('training.private.json')['images']
+    assert field in ('VP','VC')
     sys.path.insert(0,os.environ['M3BENCH_LLAVA_SOURCE'])
     from llava.mm_utils import process_images
     vision=os.environ['M3BENCH_VISION_PATH']
@@ -202,7 +191,27 @@ def collect_low(config,phase):
         output=model(pixels.to(device='cuda:0',dtype=torch.float16),output_hidden_states=True)
         clip=output.hidden_states[-2][0].float()
         assert clip.shape[-1]==1024 and clip.size(0)>1
-        return clip[1:].mean(0).half().cpu()
+        return (clip[0] if field=='VC' else clip[1:].mean(0)).half().cpu()
+
+    return embed
+
+
+def collect_low(config,phase):
+    import torch
+    from PIL import Image, ImageFilter
+
+    base=Path(config['base'])
+    assert config['prereg']
+    if phase=='eval':
+        release_valid()
+        receipt=read(base/'eval_features.json')
+        assert receipt['roster']==digest(base/'eval.private.json')==original(base)['data']['evaluation']
+        source=read(base/'eval.private.json')
+        images={r['image_sha256']:r for r in source}
+    else:
+        assert read('training_roster.json')['digest']==digest('training.private.json')
+        images=read('training.private.json')['images']
+    embed=vision_pooler(config,'VP')
 
     parity=[]
     if phase=='train':
