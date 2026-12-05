@@ -748,6 +748,14 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 [预登记](../med_scope_subspace_v1_20261128/ANALYTIC_PREFIX_PATH_PREREG_ZH.md) · [详细报告](../med_scope_subspace_v1_20261128/ANALYTIC_PREFIX_PATH_REPORT_ZH.md) · [结果 JSON](../med_scope_subspace_v1_20261128/ANALYTIC_PREFIX_PATH_RESULTS.json)
 
+### 5.33 单核闭式写入与真实错答多问法迁移
+
+编辑 1 的 G3 直接组未通过整答和局部性联合判据。首 token 间隔由 MED 的 -5.914 变为 G3 的 -2.758，G4 直接组为 -3.043。直接组使用了官方答案，只检验单条在局部性预算下能否就地修复。 G3 单问法迁移组未通过联合判据。
+
+编辑 2 的 G4 联合组未通过整答和局部性的联合判据。两条困难训练问法命中 2/2，官方题首 token 间隔 -1.446。两个单问法组均未通过联合判据。
+
+两条官方题均为已曝光诊断。表格含实际整答、拒答、原问/FIT、留出独立题 KL 和与 Base 一致。见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_CORE_TRANSFER_REPORT_ZH.md)与 [结果 JSON](../med_scope_subspace_v1_20261128/ANALYTIC_CORE_TRANSFER_RESULTS.json)。
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
