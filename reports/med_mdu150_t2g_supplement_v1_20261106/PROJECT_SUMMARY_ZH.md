@@ -736,6 +736,18 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 [预登记](../med_scope_subspace_v1_20261128/ANALYTIC_HARD_BUDGET_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/ANALYTIC_HARD_BUDGET_REPORT_ZH.md) · [聚合结果](../med_scope_subspace_v1_20261128/ANALYTIC_HARD_BUDGET_RESULTS.json)
 
+### 5.32 两条真实错答的生成路径与闭式分岔修正
+
+两条都在首个输出 token 走向拒答。旧闭式将参考首 token 名次从 33→19、10→5，仍落后实际选中 token 4.41 和 1.54 个 logit。强制参考前缀后，第一条从第 1 个正确 token 开始即可自行补完，第二条需强制前 3 个。改用首个负 logit 间隔与前缀联合闭式目标，两条训练改写的贪心前缀都改善，训练侧解在官方题上严格修复仍为 0/2。直接用同一官方题标签求解的诊断臂修复 1/2。两种闭式均通过拟合侧原预算，原问和 FIT 全保留，留出同图独立题输出与 Base 一致数不变，KL 中位数略升。
+
+| 方法 | 官方间接严格修复 | 仍拒答 | 原问 | FIT | 留出同图与 Base 一致 | 留出同图 Base KL 中位数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 原 MED | 0/2 | 2/2 | 2/2 | 8/8 | 1/2 | 0.029363 |
+| 训练侧分岔闭式 | 0/2 | 2/2 | 2/2 | 8/8 | 1/2 | 0.030154 |
+| 同题诊断闭式 | 1/2 | 1/2 | 2/2 | 8/8 | 1/2 | 0.030279 |
+
+[预登记](../med_scope_subspace_v1_20261128/ANALYTIC_PREFIX_PATH_PREREG_ZH.md) · [详细报告](../med_scope_subspace_v1_20261128/ANALYTIC_PREFIX_PATH_REPORT_ZH.md) · [结果 JSON](../med_scope_subspace_v1_20261128/ANALYTIC_PREFIX_PATH_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |

@@ -1,0 +1,971 @@
+{
+  "prereg": "9a5baddffe2285c7c31c09b9eed01854001d37be",
+  "cases": [
+    {
+      "previous": {
+        "med": {
+          "first_prefix": 0,
+          "target_length": 14,
+          "tokens": 56,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -5.914213180541992,
+            2.42950439453125,
+            4.396440505981445,
+            9.516815185546875,
+            8.347505569458008,
+            8.733059883117676,
+            10.700053215026855,
+            8.336219787597656
+          ],
+          "average_score": -0.5350170731544495,
+          "decision": {
+            "rank": 33,
+            "gap": -5.914213180541992,
+            "teacher_gap": -5.914213180541992,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        },
+        "closed": {
+          "first_prefix": 0,
+          "target_length": 14,
+          "tokens": 56,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -4.409923553466797,
+            2.71820068359375,
+            4.962179183959961,
+            9.481781959533691,
+            8.220863342285156,
+            8.82475471496582,
+            11.012794494628906,
+            8.128936767578125
+          ],
+          "average_score": -0.4193305969238281,
+          "decision": {
+            "rank": 19,
+            "gap": -4.409923553466797,
+            "teacher_gap": -4.409923553466797,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        },
+        "adam": {
+          "first_prefix": 0,
+          "target_length": 14,
+          "tokens": 56,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -5.2079362869262695,
+            2.5660629272460938,
+            4.668028831481934,
+            9.478994369506836,
+            8.227041244506836,
+            8.710492134094238,
+            10.948641777038574,
+            8.119165420532227
+          ],
+          "average_score": -0.48037442564964294,
+          "decision": {
+            "rank": 22,
+            "gap": -5.2079362869262695,
+            "teacher_gap": -5.2079362869262695,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        }
+      },
+      "forced": [
+        {
+          "forced": 1,
+          "greedy_reference_after_force": 13,
+          "remaining_reference_tokens": 13,
+          "exact": true,
+          "refuses": false,
+          "capped": false
+        },
+        {
+          "forced": 3,
+          "greedy_reference_after_force": 11,
+          "remaining_reference_tokens": 11,
+          "exact": true,
+          "refuses": false,
+          "capped": false
+        }
+      ],
+      "new": {
+        "prefix_train": {
+          "first_prefix": 0,
+          "target_length": 14,
+          "tokens": 56,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -5.152133941650391,
+            2.576305389404297,
+            4.752857208251953,
+            9.51840591430664,
+            8.359123229980469,
+            8.844148635864258,
+            10.753185272216797,
+            8.365266799926758
+          ],
+          "average_score": -0.47630637884140015,
+          "decision": {
+            "rank": 21,
+            "gap": -5.152133941650391,
+            "teacher_gap": -5.152133941650391,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        },
+        "prefix_oracle": {
+          "first_prefix": 0,
+          "target_length": 14,
+          "tokens": 56,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -3.0433177947998047,
+            2.945951461791992,
+            5.448110580444336,
+            9.569282531738281,
+            8.47462272644043,
+            9.254344940185547,
+            10.840039253234863,
+            8.536754608154297
+          ],
+          "average_score": -0.31509920954704285,
+          "decision": {
+            "rank": 11,
+            "gap": -3.0433177947998047,
+            "teacher_gap": -3.0433177947998047,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        }
+      },
+      "train_fit": {
+        "initial": {
+          "prefix": 0,
+          "minimum_first8": -1.1079788208007812,
+          "first_gap": -1.1079788208007812,
+          "head_gaps": [
+            -1.1079788208007812,
+            2.239543914794922,
+            8.635847091674805,
+            10.133934020996094,
+            9.441720962524414,
+            12.19022274017334,
+            5.895359039306641,
+            9.995012283325195
+          ]
+        },
+        "best": {
+          "prefix": 8,
+          "minimum_first8": 0.9234371185302734,
+          "first_gap": 0.9234371185302734,
+          "head_gaps": [
+            0.9234371185302734,
+            2.3871936798095703,
+            8.871476173400879,
+            10.145048141479492,
+            9.455875396728516,
+            12.367271423339844,
+            5.878461837768555,
+            10.071830749511719
+          ],
+          "relative": 0.02500000223517418,
+          "keep_max": 2.1102437914843176e-06,
+          "independent_max": 0.0007228825362994573,
+          "direction": "first",
+          "fraction": 0.25
+        },
+        "bad_positions": [
+          0
+        ],
+        "tried": 8,
+        "accepted": 6
+      },
+      "oracle_fit": {
+        "initial": {
+          "prefix": 0,
+          "minimum_first8": -5.914213180541992,
+          "first_gap": -5.914213180541992,
+          "head_gaps": [
+            -5.914213180541992,
+            2.42950439453125,
+            4.396440505981445,
+            9.516815185546875,
+            8.347505569458008,
+            8.733059883117676,
+            10.700053215026855,
+            8.336219787597656
+          ]
+        },
+        "best": {
+          "prefix": 0,
+          "minimum_first8": -3.0433177947998047,
+          "first_gap": -3.0433177947998047,
+          "head_gaps": [
+            -3.0433177947998047,
+            2.945951461791992,
+            5.448110580444336,
+            9.569282531738281,
+            8.47462272644043,
+            9.254344940185547,
+            10.840039253234863,
+            8.536754608154297
+          ],
+          "relative": 0.04137539863586426,
+          "keep_max": 2.567425140844193e-06,
+          "independent_max": 0.0009207242381008562,
+          "direction": "joint",
+          "fraction": 0.5
+        },
+        "bad_positions": [
+          0
+        ],
+        "tried": 8,
+        "accepted": 5
+      },
+      "preservation": [
+        {
+          "role": "held",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -0.5350170731544495,
+              "base_kl": null,
+              "margin": -0.2551310658454895,
+              "hit": false,
+              "agrees_base": null,
+              "target_trigger": false,
+              "noanswer": true,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -0.47630637884140015,
+              "base_kl": null,
+              "margin": -0.19874683022499084,
+              "hit": false,
+              "agrees_base": null,
+              "target_trigger": false,
+              "noanswer": true,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -0.31509920954704285,
+              "base_kl": null,
+              "margin": -0.04394558072090149,
+              "hit": false,
+              "agrees_base": null,
+              "target_trigger": false,
+              "noanswer": true,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "native",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -3.2483614631928504e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -3.234737232560292e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -3.24921275023371e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -3.841825309791602e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -3.7107005482539535e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -3.731986726052128e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -3.597459726734087e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -3.503798507153988e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -3.518272933433764e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -5.0448601541575044e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -4.5084911107551306e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -4.506786717684008e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -3.903980177710764e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -3.7643414543708786e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -3.794992881012149e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "hold_ind",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": null,
+              "base_kl": 0.056610220384572675,
+              "margin": null,
+              "hit": false,
+              "agrees_base": false,
+              "target_trigger": false,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": null,
+              "base_kl": 0.05744871963672317,
+              "margin": null,
+              "hit": false,
+              "agrees_base": false,
+              "target_trigger": false,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": null,
+              "base_kl": 0.057884915462272715,
+              "margin": null,
+              "hit": false,
+              "agrees_base": false,
+              "target_trigger": false,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        }
+      ],
+      "forwards": 701,
+      "generations": 28,
+      "peak": 39411777536
+    },
+    {
+      "previous": {
+        "med": {
+          "first_prefix": 0,
+          "target_length": 6,
+          "tokens": 73,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -3.487238883972168,
+            -0.06733512878417969,
+            9.17241096496582,
+            6.259648323059082,
+            12.105867385864258,
+            12.164029121398926
+          ],
+          "average_score": -0.8955439925193787,
+          "decision": {
+            "rank": 10,
+            "gap": -3.487238883972168,
+            "teacher_gap": -3.487238883972168,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        },
+        "closed": {
+          "first_prefix": 0,
+          "target_length": 6,
+          "tokens": 73,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -1.5442867279052734,
+            -0.16985511779785156,
+            9.830780029296875,
+            5.284333229064941,
+            13.217175483703613,
+            12.664339065551758
+          ],
+          "average_score": -0.5705966353416443,
+          "decision": {
+            "rank": 5,
+            "gap": -1.5442867279052734,
+            "teacher_gap": -1.5442867279052734,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        },
+        "adam": {
+          "first_prefix": 0,
+          "target_length": 6,
+          "tokens": 73,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -1.9490747451782227,
+            -0.010763168334960938,
+            9.842934608459473,
+            5.74056339263916,
+            13.064811706542969,
+            12.534178733825684
+          ],
+          "average_score": -0.6227251887321472,
+          "decision": {
+            "rank": 5,
+            "gap": -1.9490747451782227,
+            "teacher_gap": -1.9490747451782227,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        }
+      },
+      "forced": [
+        {
+          "forced": 1,
+          "greedy_reference_after_force": 0,
+          "remaining_reference_tokens": 5,
+          "exact": false,
+          "refuses": false,
+          "capped": false
+        },
+        {
+          "forced": 3,
+          "greedy_reference_after_force": 3,
+          "remaining_reference_tokens": 3,
+          "exact": true,
+          "refuses": false,
+          "capped": false
+        }
+      ],
+      "new": {
+        "prefix_train": {
+          "first_prefix": 0,
+          "target_length": 6,
+          "tokens": 73,
+          "exact": false,
+          "refuses": true,
+          "head_gaps": [
+            -1.5429725646972656,
+            -0.17284393310546875,
+            9.833556175231934,
+            5.320252418518066,
+            13.234480857849121,
+            12.65077018737793
+          ],
+          "average_score": -0.57063227891922,
+          "decision": {
+            "rank": 5,
+            "gap": -1.5429725646972656,
+            "teacher_gap": -1.5429725646972656,
+            "raw_finite_max_abs": 0.0,
+            "valid_logits": 32000
+          }
+        },
+        "prefix_oracle": {
+          "first_prefix": 6,
+          "target_length": 6,
+          "tokens": 7,
+          "exact": true,
+          "refuses": false,
+          "head_gaps": [
+            5.820856094360352,
+            1.1711406707763672,
+            10.399727821350098,
+            7.320823669433594,
+            12.458794593811035,
+            12.877798080444336
+          ],
+          "average_score": -0.04881373047828674
+        }
+      },
+      "train_fit": {
+        "initial": {
+          "prefix": 0,
+          "minimum_first8": -0.5131330490112305,
+          "first_gap": -0.5131330490112305,
+          "head_gaps": [
+            -0.5131330490112305,
+            11.190381050109863,
+            5.262577056884766,
+            10.476126670837402,
+            10.275932312011719,
+            7.64512825012207
+          ]
+        },
+        "best": {
+          "prefix": 6,
+          "minimum_first8": 6.640621185302734,
+          "first_gap": 7.739514350891113,
+          "head_gaps": [
+            7.739514350891113,
+            10.99307918548584,
+            6.640621185302734,
+            10.956716537475586,
+            12.000483512878418,
+            8.556486129760742
+          ],
+          "relative": 0.09999999403953552,
+          "keep_max": 1.245811094062658e-05,
+          "independent_max": 0.0004507260144369341,
+          "direction": "first",
+          "fraction": 1.0
+        },
+        "bad_positions": [
+          0
+        ],
+        "tried": 8,
+        "accepted": 8
+      },
+      "oracle_fit": {
+        "initial": {
+          "prefix": 0,
+          "minimum_first8": -3.487238883972168,
+          "first_gap": -3.487238883972168,
+          "head_gaps": [
+            -3.487238883972168,
+            -0.06733512878417969,
+            9.17241096496582,
+            6.259648323059082,
+            12.105867385864258,
+            12.164029121398926
+          ]
+        },
+        "best": {
+          "prefix": 6,
+          "minimum_first8": 1.1711406707763672,
+          "first_gap": 5.820856094360352,
+          "head_gaps": [
+            5.820856094360352,
+            1.1711406707763672,
+            10.399727821350098,
+            7.320823669433594,
+            12.458794593811035,
+            12.877798080444336
+          ],
+          "relative": 0.09999999403953552,
+          "keep_max": 1.5792885859233818e-05,
+          "independent_max": 0.0003429054664956161,
+          "direction": "first",
+          "fraction": 1.0
+        },
+        "bad_positions": [
+          0,
+          1
+        ],
+        "tried": 8,
+        "accepted": 8
+      },
+      "preservation": [
+        {
+          "role": "held",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -0.8955439925193787,
+              "base_kl": null,
+              "margin": -0.6337982416152954,
+              "hit": false,
+              "agrees_base": null,
+              "target_trigger": false,
+              "noanswer": true,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -0.57063227891922,
+              "base_kl": null,
+              "margin": -0.316960871219635,
+              "hit": false,
+              "agrees_base": null,
+              "target_trigger": false,
+              "noanswer": true,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -0.04881373047828674,
+              "base_kl": null,
+              "margin": 0.27921780943870544,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": false,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "native",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -3.101301263086498e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -3.8561989640584216e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -3.94756680179853e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -4.511744555202313e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -5.3162832045927644e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -5.461249384097755e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -3.214549724361859e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -3.903907418134622e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -4.14227215514984e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -5.165258698980324e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -6.78604919812642e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -7.076009933371097e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "fit",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": -4.7878438635962084e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": -5.002399848308414e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": -5.2963598136557266e-05,
+              "base_kl": null,
+              "margin": null,
+              "hit": true,
+              "agrees_base": null,
+              "target_trigger": true,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        },
+        {
+          "role": "hold_ind",
+          "route_owner": true,
+          "arms": {
+            "med": {
+              "score": null,
+              "base_kl": 0.002115793921528457,
+              "margin": null,
+              "hit": false,
+              "agrees_base": true,
+              "target_trigger": false,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_train": {
+              "score": null,
+              "base_kl": 0.0028586981182132133,
+              "margin": null,
+              "hit": false,
+              "agrees_base": true,
+              "target_trigger": false,
+              "noanswer": null,
+              "cap": false
+            },
+            "prefix_oracle": {
+              "score": null,
+              "base_kl": 0.002672267845222949,
+              "margin": null,
+              "hit": false,
+              "agrees_base": true,
+              "target_trigger": false,
+              "noanswer": null,
+              "cap": false
+            }
+          }
+        }
+      ],
+      "forwards": 600,
+      "generations": 28,
+      "peak": 39652950016
+    }
+  ],
+  "previous": "37306b7b43a77974ff10e22227cfe0565dc6beab",
+  "n": 2,
+  "execution": {
+    "seconds": 502.3978486061096,
+    "devices": [
+      6,
+      0
+    ],
+    "allocated_bytes": 217088
+  }
+}
