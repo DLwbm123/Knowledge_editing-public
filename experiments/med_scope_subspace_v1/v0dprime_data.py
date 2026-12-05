@@ -165,7 +165,7 @@ def vision_pooler(config,field):
     import torch
     from transformers import CLIPImageProcessor, CLIPVisionModel
 
-    assert field in ('VP','VC')
+    assert field in ('VP','VC','tokens')
     sys.path.insert(0,os.environ['M3BENCH_LLAVA_SOURCE'])
     from llava.mm_utils import process_images
     vision=os.environ['M3BENCH_VISION_PATH']
@@ -189,7 +189,10 @@ def vision_pooler(config,field):
         pixels=process_images([image],processor,cfg)
         assert isinstance(pixels,torch.Tensor) and pixels.shape[0]==1
         output=model(pixels.to(device='cuda:0',dtype=torch.float16),output_hidden_states=True)
-        clip=output.hidden_states[-2][0].float()
+        hidden=output.hidden_states[-2][0]
+        if pool=='tokens':
+            return hidden[1:].half().cpu()
+        clip=hidden.float()
         assert clip.shape[-1]==1024 and clip.size(0)>1
         return (clip[0] if pool=='VC' else clip[1:].mean(0)).half().cpu()
 

@@ -693,6 +693,20 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 [预登记](../med_scope_subspace_v1_20261128/INVARIANT_SUPPORT_DOMAIN_PREREG_ZH.md) · [详细报告](../med_scope_subspace_v1_20261128/INVARIANT_SUPPORT_DOMAIN_REPORT_ZH.md) · [结果 JSON](../med_scope_subspace_v1_20261128/INVARIANT_SUPPORT_DOMAIN_RESULTS.json)
 
+### 5.29 局部图像对应与闭式几何验证
+
+保留冻结 MDU150、R0 Top-5、VC 和完整负例。局部两臂使用同一批 token、有效区域掩码和双向最近邻对应。
+
+| 方法 | 零放行理想裁剪 | 零放行理想 T1G | 实际裁剪 | 实际模糊 | 实际 T1G | T1G 错图 / 错同图专家 | 评测强模糊 / N5b / N3 放行 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 冻结 C2 | 43/65 | 220/261 | 22/65 | 54/66 | 152/261 | 0 / 18 | 0/64 / 0/64 / 0/28 |
+| 局部匹配 | 4/65 | 175/261 | 0/65 | 49/66 | 88/261 | 0 / 3 | 0/64 / 0/64 / 0/28 |
+| 局部匹配＋闭式几何 | 2/65 | 170/261 | 0/65 | 46/66 | 77/261 | 0 / 2 | 0/64 / 0/64 / 0/28 |
+
+在独立校准门限下，三臂已放行的误路由均为同图错专家。局部匹配与几何验证把门控前正确选中从 226/261 提到 243/261 与 244/261，校准后的正确放行降到 88/261 与 77/261。两臂均未放行任何裁剪正例。几何相对仅局部匹配总体修复 0、损失 11，配对变化 −4.21 个百分点，95% 区间 [−6.70, −1.98]。几何组未过预登记判据，停止增加重排。
+
+[预登记](../med_scope_subspace_v1_20261128/INVARIANT_LOCAL_GEOMETRY_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/INVARIANT_LOCAL_GEOMETRY_REPORT_ZH.md) · [结果 JSON](../med_scope_subspace_v1_20261128/INVARIANT_LOCAL_GEOMETRY_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
