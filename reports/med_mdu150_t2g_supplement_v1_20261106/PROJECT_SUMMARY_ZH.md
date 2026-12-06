@@ -786,6 +786,10 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 在这个两编辑失败面板，逐题投影提高了同时修复未见问法和满足原留出局部性合同的编辑数。两编辑的逐题配对、原问和 FIT、留出 KL 及 R0 覆盖见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_SEALED_TRANSFER_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_SEALED_TRANSFER_RESULTS.json)。
 
+### 5.39 封存句型既有输出盲审
+
+33 份已生成答复的方法盲复核，原精确一致保持 MED 0/11、细回溯 0/11、投影 1/11。辅助语义正确分别为 0/11、0/11、2/11。投影新增的两条语义正确都来自编辑 2，另一条编辑未观察到修复。未重新生成或更新参数。见[盲审报告](../med_scope_subspace_v1_20261128/ANALYTIC_SEALED_TRANSFER_BLIND_REVIEW_ZH.md)。
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
