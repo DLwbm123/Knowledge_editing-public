@@ -780,6 +780,12 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 拟合侧新增保护问法数依编辑顺序为 2、2、1、1。额外等价留出问法数为 2、2、0、0。两组使用同一初态、原保护集 Fisher 和真实 KL 预算。新旧保护集对照及同一保护集内的求解器配对结果见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_PROTECTION_COVERAGE_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_PROTECTION_COVERAGE_RESULTS.json)。
 
+### 5.38 逐题预算投影的封存句型迁移
+
+封存整答 MED **0/11**、细回溯 **0/11**、逐题投影 **1/11**。投影相对细回溯修复／损失 **+1 / −0**。两臂联合通过分别 **0/2**、**1/2**，含额外等价留出的联合通过分别 **0/2**、**1/2**。
+
+在这个两编辑失败面板，逐题投影提高了同时修复未见问法和满足原留出局部性合同的编辑数。两编辑的逐题配对、原问和 FIT、留出 KL 及 R0 覆盖见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_SEALED_TRANSFER_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_SEALED_TRANSFER_RESULTS.json)。
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
