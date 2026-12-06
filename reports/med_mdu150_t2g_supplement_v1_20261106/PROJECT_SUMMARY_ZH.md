@@ -768,6 +768,10 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 60 条新问法中确认 **44 条** MED 错答并私有封存。主留出族为**开放式可判断性**，两条编辑分别有 **6**、**5** 条。新句型仅用冻结 MED 筛查，未用编辑后专家评测。见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_ADAM_REJECTION_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_ADAM_REJECTION_RESULTS.json)。
 
+### 5.36 固定输入核的逐题预算方向修正
+
+细回溯联合通过 **1/2**，逐题预算修正联合通过 **1/2**。两组整答一致分别为 1/2、2/2。编辑 1 的首 token 间隔为 MED -5.914、细回溯 -5.661、逐题修正 +0.149。两组在相同 G3/G4、相同初态和真实 KL 预算下比较。官方直接修复使用目标答案，封存句型族未参与实验。见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_BUDGET_PROJECTION_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_BUDGET_PROJECTION_RESULTS.json)。
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
