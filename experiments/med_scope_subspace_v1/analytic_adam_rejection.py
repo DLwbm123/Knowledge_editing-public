@@ -92,7 +92,12 @@ class Replayed(Matched):
         return out
 
     def walk(self, row, scales, fine=False, max_steps=64):
-        batches = [make_batch(self.runtime,row)]
+        return self.walk_rows([row], scales, fine=fine, max_steps=max_steps)
+
+    def walk_rows(self, rows, scales, fine=False, max_steps=64):
+        if not rows:
+            raise ValueError('A fitted trajectory needs at least one training view')
+        batches = [make_batch(self.runtime, row) for row in rows]
         z = self.start.clone()
         score = self.inspect(z,batches)['score']
         initial = score
@@ -102,7 +107,7 @@ class Replayed(Matched):
         rejected_streak = 0
         iterations = []
         for step in range(1,max_steps+1):
-            if min(score['path'][0]['gaps']) >= .1:
+            if all(min(p['gaps']) >= .1 for p in score['path']):
                 break
             self.set_point(z)
             d = self.direction(batches,z,(var,optimizer))

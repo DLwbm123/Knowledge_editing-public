@@ -352,9 +352,9 @@ def choose(runtime,bundle,lock):
 
 
 @torch.no_grad()
-def evaluate(runtime,bundle,lock,states):
+def evaluate(runtime,bundle,lock,states, *, include_held=True):
     owner=bundle['owner']
-    rows=[bundle['held'],bundle['native'],*bundle['fit'],*bundle['hold_ind']]
+    rows=([bundle['held']] if include_held else [])+[bundle['native'],*bundle['fit'],*bundle['hold_ind']]
     routes=runtime.frozen_routes(rows)
     arms={k:runtime.expert(owner,state) for k,state in states.items()}
     observations=[]
