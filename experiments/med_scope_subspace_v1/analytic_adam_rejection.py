@@ -91,7 +91,7 @@ class Replayed(Matched):
         self.cached[key] = out
         return out
 
-    def walk(self, row, scales, fine=False):
+    def walk(self, row, scales, fine=False, max_steps=64):
         batches = [make_batch(self.runtime,row)]
         z = self.start.clone()
         score = self.inspect(z,batches)['score']
@@ -101,7 +101,7 @@ class Replayed(Matched):
         optimizer = torch.optim.Adam([var],lr=.001)
         rejected_streak = 0
         iterations = []
-        for step in range(1,65):
+        for step in range(1,max_steps+1):
             if min(score['path'][0]['gaps']) >= .1:
                 break
             self.set_point(z)
