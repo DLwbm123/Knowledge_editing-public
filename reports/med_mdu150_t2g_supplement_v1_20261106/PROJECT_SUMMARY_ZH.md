@@ -772,6 +772,14 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 细回溯联合通过 **1/2**，逐题预算修正联合通过 **1/2**。两组整答一致分别为 1/2、2/2。编辑 1 的首 token 间隔为 MED -5.914、细回溯 -5.661、逐题修正 +0.149。两组在相同 G3/G4、相同初态和真实 KL 预算下比较。官方直接修复使用目标答案，封存句型族未参与实验。见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_BUDGET_PROJECTION_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_BUDGET_PROJECTION_RESULTS.json)。
 
+### 5.37 固定 Fisher 的保护覆盖与方向修正 2×2
+
+同命题措辞整答为原集细回溯 1/2（联合 1/2）、原集投影 2/2（联合 1/2）、扩充细回溯 0/2（联合 0/2）、扩充投影 2/2（联合 1/2）。
+
+跨命题整答为原集细回溯 1/2（联合 1/2）、原集投影 2/2（联合 1/2）、扩充细回溯 1/2（联合 1/2）、扩充投影 2/2（联合 2/2）。
+
+拟合侧新增保护问法数依编辑顺序为 2、2、1、1。额外等价留出问法数为 2、2、0、0。两组使用同一初态、原保护集 Fisher 和真实 KL 预算。新旧保护集对照及同一保护集内的求解器配对结果见 [实验报告](../med_scope_subspace_v1_20261128/ANALYTIC_PROTECTION_COVERAGE_REPORT_ZH.md) 与 [脱敏结果](../med_scope_subspace_v1_20261128/ANALYTIC_PROTECTION_COVERAGE_RESULTS.json)。
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
