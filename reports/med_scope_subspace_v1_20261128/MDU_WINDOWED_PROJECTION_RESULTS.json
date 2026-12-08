@@ -1,0 +1,1164 @@
+{
+  "status": "COMPLETE",
+  "prereg": "0654f0c8acf9869ccc77599e025c9ef18402f578",
+  "elapsed_seconds": 1825.1289868354797,
+  "physical_gpus": [
+    0,
+    5
+  ],
+  "sources": [
+    {
+      "previous_source": 2,
+      "gpu": 0,
+      "timing_and_training": {
+        "scalar": {
+          "seconds": 553.6129292100668,
+          "relative_runtime": 1.560958213730033,
+          "previous_stepwise_seconds": 10245.67233846616,
+          "forwards": 1025,
+          "objective_backwards": 480,
+          "protection_backwards": 58,
+          "nominal_proposals": 160,
+          "actual_proposals": 240,
+          "effective_committed_updates": 47,
+          "proxy_triggers_on_committed_trace": 156,
+          "changed_directions_on_committed_trace": 0,
+          "effective_changed_updates": 0,
+          "fully_rolled_back_steps": 0,
+          "failed_validations": 2,
+          "block_checks": [
+            {
+              "start": 1,
+              "stop": 40,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                6.395846021578009e-06,
+                7.86063003826669e-06,
+                1.0977053940393007e-05,
+                9.674186673468002e-06,
+                8.214726681347108e-06,
+                0.0001576370512060602,
+                0.0009187253067114952
+              ],
+              "accepted_candidates": 4
+            },
+            {
+              "start": 41,
+              "stop": 80,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.0255188442916767e-05,
+                1.2333577255215368e-05,
+                1.6187103137007082e-05,
+                1.478040626888336e-05,
+                1.2878890888582833e-05,
+                0.0001866247376059709,
+                0.0009986565323649894
+              ],
+              "accepted_candidates": 2
+            },
+            {
+              "start": 81,
+              "stop": 120,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.0284742761500488e-05,
+                1.2369472197948297e-05,
+                1.6232139888922985e-05,
+                1.4824769854623636e-05,
+                1.2915247126138811e-05,
+                0.00018691082867408355,
+                0.0009997112712354962
+              ],
+              "accepted_candidates": 40
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.9,
+              "passes": false,
+              "actual_kl": [
+                1.0290838026184267e-05,
+                1.2377158256808613e-05,
+                1.6241188061098428e-05,
+                1.4834035422022055e-05,
+                1.2923220389200978e-05,
+                0.00018695079511546735,
+                0.001000205354009482
+              ],
+              "accepted_candidates": 40
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.5,
+              "passes": false,
+              "actual_kl": [
+                1.0288310067050949e-05,
+                1.2373653577105932e-05,
+                1.6237116526419197e-05,
+                1.4829428007558816e-05,
+                1.2919898907076004e-05,
+                0.00018694365629621807,
+                0.00100007478084611
+              ],
+              "accepted_candidates": 1
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.25,
+              "passes": true,
+              "actual_kl": [
+                1.028658874890545e-05,
+                1.2371356608896603e-05,
+                1.6234524271184036e-05,
+                1.4826930982627227e-05,
+                1.2917673752941556e-05,
+                0.00018696638328168525,
+                0.000999839760187863
+              ],
+              "accepted_candidates": 1
+            }
+          ],
+          "terminal_training_kl": 0.000999839760187863,
+          "terminal_by_query": [
+            1.028658874890545e-05,
+            1.2371356608896603e-05,
+            1.6234524271184036e-05,
+            1.4826930982627227e-05,
+            1.2917673752941556e-05,
+            0.00018696638328168525,
+            0.000999839760187863
+          ]
+        },
+        "projected": {
+          "seconds": 746.6812185551971,
+          "relative_runtime": 2.1053304929217522,
+          "previous_stepwise_seconds": 10009.284251566045,
+          "forwards": 1359,
+          "objective_backwards": 640,
+          "protection_backwards": 58,
+          "nominal_proposals": 160,
+          "actual_proposals": 320,
+          "effective_committed_updates": 9,
+          "proxy_triggers_on_committed_trace": 157,
+          "changed_directions_on_committed_trace": 157,
+          "effective_changed_updates": 6,
+          "fully_rolled_back_steps": 0,
+          "failed_validations": 4,
+          "block_checks": [
+            {
+              "start": 1,
+              "stop": 40,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.0249050680859877e-05,
+                1.2536601078005531e-05,
+                1.7282494158914507e-05,
+                1.564117297049876e-05,
+                1.3126857348256285e-05,
+                0.0001974493573010344,
+                0.0009249849184155071
+              ],
+              "accepted_candidates": 5
+            },
+            {
+              "start": 41,
+              "stop": 80,
+              "fraction": 0.9,
+              "passes": false,
+              "actual_kl": [
+                1.7150023690041814e-05,
+                2.054332308544561e-05,
+                2.627004151036427e-05,
+                2.4289605470847183e-05,
+                2.1277917231886696e-05,
+                0.0002402915701782654,
+                0.0010046948652228417
+              ],
+              "accepted_candidates": 6
+            },
+            {
+              "start": 41,
+              "stop": 80,
+              "fraction": 0.5,
+              "passes": true,
+              "actual_kl": [
+                1.541846614708776e-05,
+                1.8520079245785653e-05,
+                2.3956878668148802e-05,
+                2.2124757338502844e-05,
+                1.922508326274612e-05,
+                0.00022935286511242998,
+                0.0009714313525827495
+              ],
+              "accepted_candidates": 2
+            },
+            {
+              "start": 81,
+              "stop": 120,
+              "fraction": 0.9,
+              "passes": false,
+              "actual_kl": [
+                2.077684672522813e-05,
+                2.4998732666035473e-05,
+                3.2063740207224136e-05,
+                3.017358357725488e-05,
+                2.5873243410191404e-05,
+                0.00026857051534424437,
+                0.001008411998779924
+              ],
+              "accepted_candidates": 3
+            },
+            {
+              "start": 81,
+              "stop": 120,
+              "fraction": 0.5,
+              "passes": true,
+              "actual_kl": [
+                1.9071136697372213e-05,
+                2.2926587029292066e-05,
+                2.940896908795455e-05,
+                2.7599573038126412e-05,
+                2.3752622468306313e-05,
+                0.00025586553662289985,
+                0.0009931396930763225
+              ],
+              "accepted_candidates": 1
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.9,
+              "passes": false,
+              "actual_kl": [
+                2.2412325200349524e-05,
+                2.6882943941234846e-05,
+                3.414352733329449e-05,
+                3.228634727225251e-05,
+                2.7746082483540338e-05,
+                0.000278588119239807,
+                0.0010054460310979785
+              ],
+              "accepted_candidates": 2
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.5,
+              "passes": false,
+              "actual_kl": [
+                2.1973870316317347e-05,
+                2.636463910106374e-05,
+                3.352025927041052e-05,
+                3.167310350329252e-05,
+                2.7222905783270652e-05,
+                0.00027528771719791817,
+                0.0010017838437624167
+              ],
+              "accepted_candidates": 1
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.25,
+              "passes": true,
+              "actual_kl": [
+                2.1482620520746747e-05,
+                2.5781899573348625e-05,
+                3.2825879451146935e-05,
+                3.0983132004700266e-05,
+                2.6635367362011733e-05,
+                0.000272455573012231,
+                0.0009991073565646484
+              ],
+              "accepted_candidates": 1
+            }
+          ],
+          "terminal_training_kl": 0.0009991073565646484,
+          "terminal_by_query": [
+            2.1482620520746747e-05,
+            2.5781899573348625e-05,
+            3.2825879451146935e-05,
+            3.0983132004700266e-05,
+            2.6635367362011733e-05,
+            0.000272455573012231,
+            0.0009991073565646484
+          ]
+        },
+        "replay": {
+          "seconds": 354.6622352479026,
+          "relative_runtime": 1.0,
+          "previous_stepwise_seconds": null,
+          "forwards": 640,
+          "objective_backwards": 320,
+          "protection_backwards": 0,
+          "nominal_proposals": 160,
+          "actual_proposals": 160,
+          "effective_committed_updates": 160,
+          "proxy_triggers_on_committed_trace": 0,
+          "changed_directions_on_committed_trace": 0,
+          "effective_changed_updates": 0,
+          "fully_rolled_back_steps": 0,
+          "failed_validations": 0,
+          "block_checks": [],
+          "terminal_training_kl": null,
+          "terminal_by_query": null
+        }
+      },
+      "evaluation": {
+        "mdu": {
+          "positive": {
+            "held_family": {
+              "n": 2,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "official": {
+              "n": 4,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "all": {
+              "n": 6,
+              "hits": 4,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            }
+          },
+          "held": {
+            "n": 1,
+            "delta": [
+              0.0
+            ],
+            "same": 1,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "t0": 1,
+          "fit": 4,
+          "original_behavior_kept": true,
+          "held_reference_kept": true,
+          "locality": true,
+          "joint": false,
+          "held_vs_med": {
+            "n": 1,
+            "delta": [
+              0.003299415125156087
+            ],
+            "same": 1,
+            "exact_reference": 0,
+            "passes": false
+          },
+          "locality_vs_med": false,
+          "joint_vs_med": false
+        },
+        "scalar": {
+          "positive": {
+            "held_family": {
+              "n": 2,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "official": {
+              "n": 4,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "all": {
+              "n": 6,
+              "hits": 4,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            }
+          },
+          "held": {
+            "n": 1,
+            "delta": [
+              -0.002830419491970413
+            ],
+            "same": 1,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "t0": 1,
+          "fit": 4,
+          "original_behavior_kept": true,
+          "held_reference_kept": true,
+          "locality": true,
+          "joint": false,
+          "held_vs_med": {
+            "n": 1,
+            "delta": [
+              0.00046899563318567386
+            ],
+            "same": 1,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "locality_vs_med": true,
+          "joint_vs_med": false
+        },
+        "projected": {
+          "positive": {
+            "held_family": {
+              "n": 2,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "official": {
+              "n": 4,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "all": {
+              "n": 6,
+              "hits": 4,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            }
+          },
+          "held": {
+            "n": 1,
+            "delta": [
+              -0.002741300648500115
+            ],
+            "same": 1,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "t0": 1,
+          "fit": 4,
+          "original_behavior_kept": true,
+          "held_reference_kept": true,
+          "locality": true,
+          "joint": false,
+          "held_vs_med": {
+            "n": 1,
+            "delta": [
+              0.0005581144766559718
+            ],
+            "same": 1,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "locality_vs_med": true,
+          "joint_vs_med": false
+        }
+      },
+      "positive_events": [
+        {
+          "family": "modal_record_holdout",
+          "r0_owner": false,
+          "outcomes": {
+            "med": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "context_record_holdout",
+          "r0_owner": false,
+          "outcomes": {
+            "med": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "official_t2g",
+          "r0_owner": false,
+          "outcomes": {
+            "med": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "official_t2g",
+          "r0_owner": false,
+          "outcomes": {
+            "med": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "official_t2g",
+          "r0_owner": false,
+          "outcomes": {
+            "med": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "official_t2g",
+          "r0_owner": false,
+          "outcomes": {
+            "med": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        }
+      ],
+      "replay": {
+        "weight_equal": true,
+        "relative_update_error": 0.0,
+        "tolerance": 0.01,
+        "within_tolerance": true
+      },
+      "projection_vs_scalar": {
+        "repairs": 0,
+        "losses": 0
+      }
+    },
+    {
+      "previous_source": 3,
+      "gpu": 5,
+      "timing_and_training": {
+        "scalar": {
+          "seconds": 341.8183336947113,
+          "relative_runtime": 1.079075860718423,
+          "previous_stepwise_seconds": 6100.418502382003,
+          "forwards": 691,
+          "objective_backwards": 320,
+          "protection_backwards": 58,
+          "nominal_proposals": 160,
+          "actual_proposals": 160,
+          "effective_committed_updates": 96,
+          "proxy_triggers_on_committed_trace": 118,
+          "changed_directions_on_committed_trace": 0,
+          "effective_changed_updates": 0,
+          "fully_rolled_back_steps": 0,
+          "failed_validations": 0,
+          "block_checks": [
+            {
+              "start": 1,
+              "stop": 40,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                9.437926710463407e-06,
+                1.0318791568443925e-05,
+                9.240156413300172e-06,
+                3.8364851310414206e-05,
+                1.0451958198943644e-05,
+                0.0006958300833803379,
+                0.0007137311079883227
+              ],
+              "accepted_candidates": 40
+            },
+            {
+              "start": 41,
+              "stop": 80,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.1335602712398936e-05,
+                1.2387396711937472e-05,
+                1.1063072264398162e-05,
+                4.2830251877926205e-05,
+                1.2546508079464077e-05,
+                0.000899069075150521,
+                0.0008017380623946482
+              ],
+              "accepted_candidates": 11
+            },
+            {
+              "start": 81,
+              "stop": 120,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.1939362757623242e-05,
+                1.305537541105088e-05,
+                1.1640350029101888e-05,
+                4.4810908971089545e-05,
+                1.321857718552733e-05,
+                0.000982075171059328,
+                0.0008308233791699555
+              ],
+              "accepted_candidates": 5
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.2018189035485869e-05,
+                1.3142596120279557e-05,
+                1.1718112475081703e-05,
+                4.5040118167190025e-05,
+                1.3309679477781226e-05,
+                0.0009975393259558018,
+                0.0008353017348211216
+              ],
+              "accepted_candidates": 40
+            }
+          ],
+          "terminal_training_kl": 0.0009975393259558018,
+          "terminal_by_query": [
+            1.2018189035485869e-05,
+            1.3142596120279557e-05,
+            1.1718112475081703e-05,
+            4.5040118167190025e-05,
+            1.3309679477781226e-05,
+            0.0009975393259558018,
+            0.0008353017348211216
+          ]
+        },
+        "projected": {
+          "seconds": 347.3166979178786,
+          "relative_runtime": 1.0964334788500376,
+          "previous_stepwise_seconds": 6703.7990843961015,
+          "forwards": 691,
+          "objective_backwards": 320,
+          "protection_backwards": 58,
+          "nominal_proposals": 160,
+          "actual_proposals": 160,
+          "effective_committed_updates": 55,
+          "proxy_triggers_on_committed_trace": 117,
+          "changed_directions_on_committed_trace": 117,
+          "effective_changed_updates": 12,
+          "fully_rolled_back_steps": 0,
+          "failed_validations": 0,
+          "block_checks": [
+            {
+              "start": 1,
+              "stop": 40,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                9.79111578518109e-06,
+                1.0704661092090279e-05,
+                9.580887959001082e-06,
+                3.907628378367252e-05,
+                1.0837504691602171e-05,
+                0.0006836167560488292,
+                0.000720377926609111
+              ],
+              "accepted_candidates": 32
+            },
+            {
+              "start": 41,
+              "stop": 80,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.1909221012014483e-05,
+                1.3014039571745458e-05,
+                1.1617507345221218e-05,
+                4.4143006759297116e-05,
+                1.3175360783570821e-05,
+                0.0008892268383772573,
+                0.0008142449867345703
+              ],
+              "accepted_candidates": 14
+            },
+            {
+              "start": 81,
+              "stop": 120,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.2553697204362135e-05,
+                1.3730508172268838e-05,
+                1.2238803591449705e-05,
+                4.5998085359535306e-05,
+                1.391455882453527e-05,
+                0.0009746966510001702,
+                0.0008550532646041257
+              ],
+              "accepted_candidates": 6
+            },
+            {
+              "start": 121,
+              "stop": 160,
+              "fraction": 0.9,
+              "passes": true,
+              "actual_kl": [
+                1.3015300396275654e-05,
+                1.423075913995192e-05,
+                1.2687229065326571e-05,
+                4.774712992802394e-05,
+                1.442793665340052e-05,
+                0.0009958710147961918,
+                0.0008722334049381681
+              ],
+              "accepted_candidates": 3
+            }
+          ],
+          "terminal_training_kl": 0.0009958710147961918,
+          "terminal_by_query": [
+            1.3015300396275654e-05,
+            1.423075913995192e-05,
+            1.2687229065326571e-05,
+            4.774712992802394e-05,
+            1.442793665340052e-05,
+            0.0009958710147961918,
+            0.0008722334049381681
+          ]
+        },
+        "replay": {
+          "seconds": 316.7695118924603,
+          "relative_runtime": 1.0,
+          "previous_stepwise_seconds": null,
+          "forwards": 640,
+          "objective_backwards": 320,
+          "protection_backwards": 0,
+          "nominal_proposals": 160,
+          "actual_proposals": 160,
+          "effective_committed_updates": 160,
+          "proxy_triggers_on_committed_trace": 0,
+          "changed_directions_on_committed_trace": 0,
+          "effective_changed_updates": 0,
+          "fully_rolled_back_steps": 0,
+          "failed_validations": 0,
+          "block_checks": [],
+          "terminal_training_kl": null,
+          "terminal_by_query": null
+        }
+      },
+      "evaluation": {
+        "mdu": {
+          "positive": {
+            "held_family": {
+              "n": 2,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "official": {
+              "n": 3,
+              "hits": 1,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "all": {
+              "n": 5,
+              "hits": 3,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            }
+          },
+          "held": {
+            "n": 1,
+            "delta": [
+              0.0
+            ],
+            "same": 0,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "t0": 1,
+          "fit": 4,
+          "original_behavior_kept": true,
+          "held_reference_kept": true,
+          "locality": true,
+          "joint": false,
+          "held_vs_med": {
+            "n": 1,
+            "delta": [
+              0.004596937524070612
+            ],
+            "same": 0,
+            "exact_reference": 0,
+            "passes": false
+          },
+          "locality_vs_med": false,
+          "joint_vs_med": false
+        },
+        "scalar": {
+          "positive": {
+            "held_family": {
+              "n": 2,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "official": {
+              "n": 3,
+              "hits": 1,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "all": {
+              "n": 5,
+              "hits": 3,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            }
+          },
+          "held": {
+            "n": 1,
+            "delta": [
+              -0.003429338318487258
+            ],
+            "same": 0,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "t0": 1,
+          "fit": 4,
+          "original_behavior_kept": true,
+          "held_reference_kept": true,
+          "locality": true,
+          "joint": false,
+          "held_vs_med": {
+            "n": 1,
+            "delta": [
+              0.0011675992055833542
+            ],
+            "same": 0,
+            "exact_reference": 0,
+            "passes": false
+          },
+          "locality_vs_med": false,
+          "joint_vs_med": false
+        },
+        "projected": {
+          "positive": {
+            "held_family": {
+              "n": 2,
+              "hits": 2,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "official": {
+              "n": 3,
+              "hits": 1,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            },
+            "all": {
+              "n": 5,
+              "hits": 3,
+              "delta_mdu": {
+                "repairs": 0,
+                "losses": 0
+              }
+            }
+          },
+          "held": {
+            "n": 1,
+            "delta": [
+              -0.0033240914837445734
+            ],
+            "same": 0,
+            "exact_reference": 0,
+            "passes": true
+          },
+          "t0": 1,
+          "fit": 4,
+          "original_behavior_kept": true,
+          "held_reference_kept": true,
+          "locality": true,
+          "joint": false,
+          "held_vs_med": {
+            "n": 1,
+            "delta": [
+              0.0012728460403260387
+            ],
+            "same": 0,
+            "exact_reference": 0,
+            "passes": false
+          },
+          "locality_vs_med": false,
+          "joint_vs_med": false
+        }
+      },
+      "positive_events": [
+        {
+          "family": "modal_record_holdout",
+          "r0_owner": true,
+          "outcomes": {
+            "med": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "context_record_holdout",
+          "r0_owner": true,
+          "outcomes": {
+            "med": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "official_t2g",
+          "r0_owner": true,
+          "outcomes": {
+            "med": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "official_t2g",
+          "r0_owner": true,
+          "outcomes": {
+            "med": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": false,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        },
+        {
+          "family": "official_t2g",
+          "r0_owner": true,
+          "outcomes": {
+            "med": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "mdu": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "scalar": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            },
+            "projected": {
+              "exact": true,
+              "cap": false,
+              "refusal": false
+            }
+          }
+        }
+      ],
+      "replay": {
+        "weight_equal": true,
+        "relative_update_error": 0.0,
+        "tolerance": 0.01,
+        "within_tolerance": true
+      },
+      "projection_vs_scalar": {
+        "repairs": 0,
+        "losses": 0
+      }
+    }
+  ],
+  "expansion_gate": false
+}
