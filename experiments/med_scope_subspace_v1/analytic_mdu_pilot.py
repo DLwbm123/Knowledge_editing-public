@@ -27,7 +27,7 @@ def absent_state(outputs, owner):
     return not any((outputs/name/'run/MDU/weights'/f'{owner}_MDU.pt').is_file() for name in ledgers)
 
 
-def prepare(out, job):
+def prepare(out, job, *, scan_all=False):
     bank = Path(job['bank'])
     events_file = bank/'events.private.json'
     bank_digest = read(bank/'lock.json')['digest']
@@ -88,6 +88,14 @@ def prepare(out, job):
         if absent_state(Path(job['outputs']), owner):
             skips['missing_mdu_state'] += 1
             continue
+        if scan_all:
+            occupied = {norm(r['question']) for r in [native,*fit,*train,*held,*train_ind,*hold_ind]}
+            for row in sorted(roles['train_eq'],key=lambda r:r['id']):
+                key = norm(row['question'])
+                if (row.get('family') in plan['train_families'] and norm(row['answer']) == gold
+                        and key not in occupied):
+                    train.append(row)
+                    occupied.add(key)
         fitted = [native,*fit,*train,*train_ind]
         held_role_keys = {norm(r['question']) for r in held+hold_ind}
         if held_role_keys.intersection(norm(r['question']) for r in fitted):
@@ -108,7 +116,7 @@ def prepare(out, job):
         seen.add(image)
         bundle = dict(owner=owner,native=native,fit=fit,train_ind=train_ind,hold_ind=hold_ind)
         chosen.append(dict(bundle=bundle,train=train,held=held,official=official_rows))
-        if len(chosen) == LIMIT:
+        if not scan_all and len(chosen) == LIMIT:
             break
     if not chosen:
         raise ValueError('No compliant MDU editing case')
