@@ -105,6 +105,11 @@ def lock(out, job):
          by_source=summaries,forward_count=sum(r['forwards'] for r in receipts),
          generation_count=sum(r['generations'] for r in receipts),
          peak_bytes=max(r['peak_bytes'] for r in receipts)))
+    write_shards(out,job,included)
+    print('SCREEN_LOCKED',len(sources),len(chosen),len(included),flush=True)
+
+
+def write_shards(out, job, included):
     for lane in range(2):
         target = shard(out,lane)
         entries = included[lane::2]
@@ -117,7 +122,42 @@ def lock(out, job):
                   for _,a,b in entries]
         save(target/'panel.json',dict(prereg=job['prereg'],train=digest(target/'train.private.json'),
              eval=digest(target/'eval.private.json'),counts=counts,skips={}))
-    print('SCREEN_LOCKED',len(sources),len(chosen),len(included),flush=True)
+
+
+
+def bind_reviewed(out, job):
+    previous = Path(job['screen_source'])
+    report = read(previous/'result.json')
+    assert report['prereg']==job['source_prereg'] and report['screen']['admitted']==0
+    assert read(previous/'exit.json')['code']==0
+    sources = inputs(previous,'train')
+    proposals = []
+    for lane in range(2):
+        target = shard(previous,lane)
+        receipt = read(target/'screen.json')
+        private = target/'screen.private.json'
+        assert digest(private)==receipt['digest']
+        for item in read(private):
+            for j,m in enumerate(item['measurements']):
+                if m.get('exact') is False and not m['cap']:
+                    assert m['min_gap']<=0
+                    proposals.append((item['index'],j))
+    proposals.sort()
+    review = out/'review.private.json'
+    assert digest(review)==job['review_digest']
+    labels = read(review)
+    assert len(proposals)==len(labels)==7
+    assert labels.count('confirmed')==5 and labels.count('equivalent')==labels.count('borderline')==1
+    # Selection is entirely from frozen training replies and signed role bindings.
+    selected = [(i,j) for (i,j), label in zip(proposals,labels,strict=True) if label=='confirmed']
+    assert len({i for i,_ in selected})==5
+    held = inputs(previous,'eval')
+    included = [(i,dict(sources[i],train=[sources[i]['train'][j]]),held[i]) for i,j in selected]
+    screening = dict(report['screen'],admitted=len(included),prereg=job['prereg'],
+                     admission='posthoc_confirmed_training_failures',screen_reused=True)
+    save(out/'screen.json',screening)
+    write_shards(out,job,included)
+    print('REVIEW_LOCKED',len(included),flush=True)
 
 
 def collect(out,job):
@@ -158,6 +198,8 @@ def main(mode,out,lane=0):
         screen(out,job,lane)
     elif mode=='lock':
         lock(out,job)
+    elif mode=='bind':
+        bind_reviewed(out,job)
     elif mode in ('fit','test'):
         target = shard(out,lane)
         entries = inputs(target,'train')
