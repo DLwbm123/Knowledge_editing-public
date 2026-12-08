@@ -165,7 +165,7 @@ class Budget:
         return dict(alpha=None, trigger=True, changed=changed, max_kl=None)
 
 
-def fit_case(runtime, item, out, index, med):
+def fit_case(runtime, item, out, index, med, *, compact_fit=None, replay_all=False):
     # Historical overlays supply the exact span objective and optimizer.
     from experiments.med_mdu150_v1.matched_train import train_step
     from structures import optimizer_for
@@ -189,7 +189,7 @@ def fit_case(runtime, item, out, index, med):
     with torch.no_grad():
         base = [None]*len(batches) + [teacher(runtime, b)[0].double().log_softmax(-1)
                                        for b in protected[len(batches):]]
-    arms = (*ARMS, 'replay') if index == 0 else ARMS
+    arms = (*ARMS, 'replay') if index == 0 or replay_all else ARMS
     for arm in arms:
         runtime.seed(seed)
         expert = runtime.expert(owner, med)
@@ -200,26 +200,36 @@ def fit_case(runtime, item, out, index, med):
         started = time.monotonic()
         trace = []
         with mounted(runtime, expert) as hook:
-            guard = Budget(runtime, expert, hook, protected, base, positive+negative,
-                           arm == 'projected', counters) if arm != 'replay' else None
-            for step in range(1, STEPS+1):
+            def objective(step):
                 runtime.budget()
                 record = train_step(runtime.runtime, hook, expert, batches, item['rows'],
                                     token_lock, 'MDU', step, counters)
                 runtime.forwards += 4
-                if guard is None:
-                    optimizer.step()
-                else:
-                    record.update(guard.step(optimizer, arm == 'projected'))
-                trace.append(record)
-                if step == 1 or step % 10 == 0:
-                    print('FIT_PROGRESS', index+1, arm, step, flush=True)
-            terminal_kl = guard.check() if guard is not None else None
-            assert guard is None or terminal_kl is not None
+                return record
+
+            extra = {}
+            if compact_fit is not None and arm != 'replay':
+                trace, terminal_kl, extra = compact_fit(
+                    runtime, expert, hook, protected, base, positive+negative, arm, counters,
+                    optimizer, objective, index)
+            else:
+                guard = Budget(runtime, expert, hook, protected, base, positive+negative,
+                               arm == 'projected', counters) if arm != 'replay' else None
+                for step in range(1, STEPS+1):
+                    record = objective(step)
+                    if guard is None:
+                        optimizer.step()
+                    else:
+                        record.update(guard.step(optimizer, arm == 'projected'))
+                    trace.append(record)
+                    if step == 1 or step % 10 == 0:
+                        print('FIT_PROGRESS', index+1, arm, step, flush=True)
+                terminal_kl = guard.check() if guard is not None else None
+                assert guard is None or terminal_kl is not None
         final = {k: v.detach().cpu().clone() for k, v in expert.state_dict().items()}
         with (out / f's{index}.{arm}.pt').open('xb') as stream:
             torch.save(final, stream)
-        save(out / f'fit{index}.{arm}.json', dict(trace=trace, **counters, terminal_kl=terminal_kl,
+        save(out / f'fit{index}.{arm}.json', dict(trace=trace, **counters, **extra, terminal_kl=terminal_kl,
                 forwards=runtime.forwards-before, seconds=time.monotonic()-started,
                 state=digest(out / f's{index}.{arm}.pt')))
         print('ARM_LOCKED', index+1, arm, flush=True)
@@ -242,14 +252,14 @@ def lock(out, job, panel):
     print('WEIGHTS_LOCKED', N, flush=True)
 
 
-def test(out, job, panel, lane, train):
+def test(out, job, panel, lane, train, *, count=N):
     receipt = read(out/'weights.lock.json')
     assert receipt['prereg'] == job['prereg'] and receipt['panel'] == digest(out/'panel.json')
     eval_path = Path(job['catalog'])/'eval.private.json'
     assert digest(eval_path) == panel['evaluation']
     evaluation = read(eval_path)
     runtime = runtime_for(out, job, 15000, 500)
-    for i in range(lane, N, 2):
+    for i in range(lane, count, 2):
         data = evaluation[panel['selected'][i]]
         bundle = dict(train[i]['bundle'], hold_ind=data['hold'])
         owner = bundle['owner']
