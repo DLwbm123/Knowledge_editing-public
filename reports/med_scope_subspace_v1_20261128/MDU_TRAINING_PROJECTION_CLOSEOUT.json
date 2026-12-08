@@ -1,0 +1,189 @@
+{
+  "status": "TIME_LIMIT_BEFORE_ALL_WEIGHTS_LOCKED",
+  "prereg_commit": "f3432a408373cdfca03d745c6afbf62a5a2fe7bb",
+  "gpus": [
+    5,
+    0
+  ],
+  "runtime_limit_seconds": 21600,
+  "elapsed_main_seconds": 21514.8522708416,
+  "storage_bytes_at_closeout": 1810432,
+  "planned_cases": 4,
+  "completed_paired_cases": 3,
+  "completed_constrained_arms": 6,
+  "planned_constrained_arms": 8,
+  "aux_timeout_exit_code": 124,
+  "all_weights_locked": false,
+  "held_out_evaluation_started": false,
+  "held_out_metrics": null,
+  "expansion_criterion": "NOT_ASSESSED",
+  "arm_totals_completed_pairs": {
+    "scalar": {
+      "proposals": 480,
+      "triggers": 273,
+      "changed": 0,
+      "accepted": 249,
+      "accepted_changed": 0,
+      "full_scale": 207,
+      "forwards": 36049,
+      "objective_backwards": 960,
+      "protection_backwards": 0,
+      "seconds": 17417.76646853052
+    },
+    "projected": {
+      "proposals": 480,
+      "triggers": 273,
+      "changed": 273,
+      "accepted": 284,
+      "accepted_changed": 77,
+      "full_scale": 211,
+      "forwards": 36487,
+      "objective_backwards": 960,
+      "protection_backwards": 2079,
+      "seconds": 17693.462008523755
+    }
+  },
+  "cases": [
+    {
+      "case": 1,
+      "protected_training_queries": 7,
+      "arms": [
+        {
+          "arm": "scalar",
+          "proposals": 160,
+          "triggers": 0,
+          "changed": 0,
+          "accepted": 160,
+          "accepted_changed": 0,
+          "full_scale": 160,
+          "terminal_kl": 0.000779866995326302,
+          "forwards": 1774,
+          "objective_backwards": 320,
+          "protection_backwards": 0,
+          "seconds": 1071.675627682358
+        },
+        {
+          "arm": "projected",
+          "proposals": 160,
+          "triggers": 0,
+          "changed": 0,
+          "accepted": 160,
+          "accepted_changed": 0,
+          "full_scale": 160,
+          "terminal_kl": 0.000779866995326302,
+          "forwards": 1774,
+          "objective_backwards": 320,
+          "protection_backwards": 56,
+          "seconds": 980.3786725616083
+        },
+        {
+          "arm": "replay",
+          "proposals": 160,
+          "triggers": 0,
+          "changed": 0,
+          "accepted": 160,
+          "accepted_changed": 0,
+          "full_scale": 160,
+          "terminal_kl": null,
+          "forwards": 640,
+          "objective_backwards": 320,
+          "protection_backwards": 0,
+          "seconds": 319.98125480581075
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "protected_training_queries": 7,
+      "arms": [
+        {
+          "arm": "scalar",
+          "proposals": 160,
+          "triggers": 157,
+          "changed": 0,
+          "accepted": 20,
+          "accepted_changed": 0,
+          "full_scale": 3,
+          "terminal_kl": 0.0009999974510998925,
+          "forwards": 20856,
+          "objective_backwards": 320,
+          "protection_backwards": 0,
+          "seconds": 10245.67233846616
+        },
+        {
+          "arm": "projected",
+          "proposals": 160,
+          "triggers": 157,
+          "changed": 157,
+          "accepted": 57,
+          "accepted_changed": 54,
+          "full_scale": 4,
+          "terminal_kl": 0.0009999979159224168,
+          "forwards": 20142,
+          "objective_backwards": 320,
+          "protection_backwards": 1155,
+          "seconds": 10009.284251566045
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "protected_training_queries": 7,
+      "arms": [
+        {
+          "arm": "scalar",
+          "proposals": 160,
+          "triggers": 116,
+          "changed": 0,
+          "accepted": 69,
+          "accepted_changed": 0,
+          "full_scale": 44,
+          "terminal_kl": 0.000999996846625357,
+          "forwards": 13419,
+          "objective_backwards": 320,
+          "protection_backwards": 0,
+          "seconds": 6100.418502382003
+        },
+        {
+          "arm": "projected",
+          "proposals": 160,
+          "triggers": 116,
+          "changed": 116,
+          "accepted": 67,
+          "accepted_changed": 23,
+          "full_scale": 47,
+          "terminal_kl": 0.0009999999062602115,
+          "forwards": 14571,
+          "objective_backwards": 320,
+          "protection_backwards": 868,
+          "seconds": 6703.7990843961015
+        }
+      ]
+    },
+    {
+      "case": 4,
+      "protected_training_queries": 7,
+      "arms": [],
+      "partial_progress": [
+        {
+          "gpu": 5,
+          "arm": "scalar",
+          "last_logged_proposal": 130
+        },
+        {
+          "gpu": 0,
+          "arm": "scalar",
+          "last_logged_proposal": 30
+        }
+      ]
+    }
+  ],
+  "replay": {
+    "weight_equal": true,
+    "relative_update_error": 0,
+    "tolerance": 0.01,
+    "within_tolerance": true,
+    "scalar_equal": true,
+    "projected_equal": true
+  }
+}
