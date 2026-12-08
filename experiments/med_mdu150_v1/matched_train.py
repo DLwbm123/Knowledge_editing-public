@@ -12,6 +12,35 @@ from span_train import terms
 from train_pair import save_new, state_digest
 
 
+def train_step(runtime, hook, expert, batches, rows, lock, arm, step, counts):
+    n = lock['answer_tokens']
+    chosen = (0, 1 + (step - 1) % 4)
+    def calculate(i):
+        view = lock['views'][i]
+        spans = lock['spans']
+        return terms(runtime, hook, batches[i], rows[i], n, spans, view)
+    expert.zero_grad(set_to_none=True)
+    with torch.no_grad():
+        first = [calculate(i) for i in chosen]
+    if arm == 'MDU':
+        weights, robust = weights_and_value(first[0][1], first[1][1], 1.0)
+    else:
+        weights = torch.full((2, len(lock['spans'])), 0.5, device=first[0][1].device)
+        robust = torch.stack((first[0][1], first[1][1])).mean()
+    for j, i in enumerate(chosen):
+        ce, spans = calculate(i)
+        if not torch.allclose(ce.detach(), first[j][0], atol=1e-5, rtol=1e-5) or not torch.allclose(
+                spans.detach(), first[j][1], atol=1e-5, rtol=1e-5):
+            raise ValueError('View recomputation changed')
+        view_loss(ce, spans, weights[j], 0.0 if arm == 'MCE' else 1.0).backward()
+        counts['backwards'] += 1
+    norm = torch.nn.utils.clip_grad_norm_(expert.parameters(), 1.0)
+    if not torch.isfinite(norm) or not torch.isfinite(robust):
+        raise ValueError('Nonfinite training state')
+    return {'step': step, 'ce': [float(v[0]) for v in first],
+            'robust': float(robust), 'grad_norm': float(norm)}
+
+
 def train(runtime, r, task, rows, bindings, admission, lock, arm, root, budget, expected_initial, initial_state):
     owner = task['order']
     if admission.get('status') != 'SOURCE_49_INPUTS_CHECKED' or len(admission.get('owners', [])) != 49:
@@ -56,36 +85,13 @@ def train(runtime, r, task, rows, bindings, admission, lock, arm, root, budget, 
         curve = []
         for step in range(1, 161):
             budget()
-            chosen = (0, 1 + (step - 1) % 4)
-            def calculate(i):
-                view = lock['views'][i]
-                spans = lock['spans']
-                return terms(runtime, hook, batches[i], rows[i], n, spans, view)
-            expert.zero_grad(set_to_none=True)
-            with torch.no_grad():
-                first = [calculate(i) for i in chosen]
-            if arm == 'MDU':
-                weights, robust = weights_and_value(first[0][1], first[1][1], 1.0)
-            else:
-                weights = torch.full((2, len(lock['spans'])), 0.5, device=first[0][1].device)
-                robust = torch.stack((first[0][1], first[1][1])).mean()
-            for j, i in enumerate(chosen):
-                ce, spans = calculate(i)
-                if not torch.allclose(ce.detach(), first[j][0], atol=1e-5, rtol=1e-5) or not torch.allclose(
-                        spans.detach(), first[j][1], atol=1e-5, rtol=1e-5):
-                    raise ValueError('View recomputation changed')
-                view_loss(ce, spans, weights[j], 0.0 if arm == 'MCE' else 1.0).backward()
-                r.COUNTS['backwards'] += 1
-            norm = torch.nn.utils.clip_grad_norm_(expert.parameters(), 1.0)
-            if not torch.isfinite(norm) or not torch.isfinite(robust):
-                raise ValueError('Nonfinite training state')
+            record = train_step(runtime, hook, expert, batches, rows, lock, arm, step, r.COUNTS)
             before = r.old.snapshot(expert) if step == 1 else None
             optimizer.step()
             r.COUNTS['updates'] += 1
             if before is not None and all(torch.equal(v, before[k]) for k, v in r.old.snapshot(expert).items()):
                 raise ValueError('First update did not change state')
-            curve.append({'step': step, 'ce': [float(v[0]) for v in first],
-                          'robust': float(robust), 'grad_norm': float(norm)})
+            curve.append(record)
         final = r.old.snapshot(expert)
         target = Path(root) / f'{owner}_{arm}.pt'
         save_new(target, {'state': final, 'initial_digest': state_digest(initial),
