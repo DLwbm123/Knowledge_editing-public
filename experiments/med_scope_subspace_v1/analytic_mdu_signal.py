@@ -40,6 +40,12 @@ def screen(out, job, lane):
         measurements = []
         for row in entry['train']:
             batch = make_batch(runtime,row)
+            labels = batch['labels'][0,1:]
+            tokens = labels[labels != -100]
+            if not (1 < len(tokens) < 40 and tokens[-1] == runtime.eos
+                    and int((tokens == runtime.eos).sum()) == 1):
+                measurements.append(dict(invalid_path=True, token_count=len(tokens)))
+                continue
             with mounted(runtime,expert) as hook:
                 gap,_ = positive(runtime,batch,hook)
             min_gap = float(gap.min())
@@ -53,7 +59,8 @@ def screen(out, job, lane):
                               text=text)
             measurements.append(record)
         results.append(dict(index=i,measurements=measurements))
-        print('SCREEN_COMPLETE',i+1,len(measurements),sum(r['clear_refusal'] for r in measurements),flush=True)
+        print('SCREEN_COMPLETE',i+1,len(measurements),sum(
+            r.get('clear_refusal',False) for r in measurements),flush=True)
     target = shard(out,lane)
     save(target/'screen.private.json',results)
     save(target/'screen.json',dict(digest=digest(target/'screen.private.json'),
@@ -79,14 +86,16 @@ def lock(out, job):
     for i, (source, held) in enumerate(zip(sources,evaluation,strict=True)):
         result = rows[i]
         assert len(result)==len(source['train'])
-        failed = [j for j,m in enumerate(result) if m['min_gap'] <= 0 and m['clear_refusal']]
-        screen_counts.update(views=len(result), clear_refusals=len(failed), sources=len(failed)>0,
-                             negative_or_tied=sum(r['min_gap']<=0 for r in result),
-                             strict_path_deficit=sum(r['min_gap']<.1 for r in result),
-                             completed_exact_mismatches=sum(r['exact'] is False and not r['cap'] for r in result),
-                             caps=sum(r['cap'] for r in result))
-        summaries.append(dict(views=len(result),strict_path_deficit=sum(r['min_gap']<.1 for r in result),
-                              clear_refusals=len(failed)))
+        valid = [m for m in result if not m.get('invalid_path')]
+        failed = [j for j,m in enumerate(result) if m.get('clear_refusal') and m['min_gap'] <= 0]
+        screen_counts.update(views=len(result),invalid_path=len(result)-len(valid),
+                             clear_refusals=len(failed),sources=len(failed)>0,
+                             negative_or_tied=sum(r['min_gap']<=0 for r in valid),
+                             strict_path_deficit=sum(r['min_gap']<.1 for r in valid),
+                             completed_exact_mismatches=sum(r['exact'] is False and not r['cap'] for r in valid),
+                             caps=sum(r['cap'] for r in valid))
+        summaries.append(dict(views=len(result),invalid_path=len(result)-len(valid),
+                              strict_path_deficit=sum(r['min_gap']<.1 for r in valid),clear_refusals=len(failed)))
         if failed:
             train = [source['train'][j] for j in failed[:3]]
             chosen.append((i,dict(source,train=train),held))
