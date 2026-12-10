@@ -228,7 +228,8 @@ def restore(state,expert,optimizer):
     np.random.set_state(np_state)
 
 
-def window_fit(r, expert, optimizer, guard, objective, arm, total):
+def window_fit(r, expert, optimizer, guard, objective, arm, total, *, first_attempt=None):
+    assert first_attempt is None or total == BLOCK
     exact = guard.exact()
     accepted, attempts, shadow = [], [], []
     for first in range(1,total+1,BLOCK):
@@ -260,6 +261,8 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total):
                 measured=observed.tolist() if complete else None, notes=notes,
                 proxy_error=(observed-guard.prediction(guard.point())-offset).tolist() if complete else None))
             print('BLOCK_CHECK',arm,stop,trial,int(passes),flush=True)
+            if first_attempt is not None:
+                first_attempt(guard, attempts[-1])
             if passes:
                 exact = observed
                 accepted.extend(notes)
@@ -272,7 +275,9 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total):
                     shadow.append(guard.reduced_audit(item))
                 break
             restore(start,expert,optimizer)
-        else:
+            if first_attempt is not None:
+                break
+        if not passes:
             accepted.extend(dict(step=i,skipped=True,applied=False) for i in range(first,stop+1))
     final = guard.exact()
     assert torch.equal(final,exact) and float(final.max())<=CAP+1e-9
@@ -280,7 +285,7 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total):
     return dict(trace=accepted,attempts=attempts,shadow=shadow,terminal_kl=final.tolist())
 
 
-def train_one(runtime,item,setup,out,index,arm,limit=STEPS):
+def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=None):
     from experiments.med_mdu150_v1.matched_train import train_step
     from structures import optimizer_for
 
@@ -307,7 +312,7 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS):
             return dict(result,view=(chosen or chosen_views('A0',step))[1])
         if arm in GUARDED:
             guard = Solvers(runtime,expert,hook,protected,base,guard_rows,counters)
-            result = window_fit(runtime,expert,optimizer,guard,objective,arm,limit)
+            result = window_fit(runtime,expert,optimizer,guard,objective,arm,limit,first_attempt=first_attempt)
         else:
             result = dict(trace=[])
             for step in range(1,limit+1):
