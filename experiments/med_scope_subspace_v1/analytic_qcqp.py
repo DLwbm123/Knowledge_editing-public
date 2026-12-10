@@ -154,9 +154,9 @@ class Geometry:
                 pg = np.where(y>0,grad,np.minimum(grad,0.))
                 if np.max(np.abs(pg))<2e-13:
                     break
-                active = (y>0)|(grad<0)
+                polish = (y>0)|(grad<0)
                 step = np.zeros_like(y)
-                step[active] = np.linalg.lstsq(Hess[np.ix_(active,active)],-grad[active],rcond=1e-13)[0]
+                step[polish] = np.linalg.lstsq(Hess[np.ix_(polish,polish)],-grad[polish],rcond=1e-13)[0]
                 for j in range(20):
                     yp = np.maximum(0.,y+step*2.**(-j))
                     if at(yp)[0] <= val+1e-4*grad@(yp-y)+1e-14:

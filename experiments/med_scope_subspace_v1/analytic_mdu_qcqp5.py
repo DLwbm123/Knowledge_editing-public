@@ -417,6 +417,20 @@ def cpu_checks():
     _,n,_=lin.scalar_null(z,d,s)
     _,stored=fp32_candidate([torch.tensor([1.,2.25],dtype=torch.float32)],[1.],n)
     assert lin.costs(z,n).max()<1e-10 and lin.costs(z,stored).max()>1e-9
+    # Newton polishing must not change which physical constraints are certified.
+    rng = np.random.default_rng(0)
+    probes = .15*rng.normal(size=(7,4,15))
+    linear = np.zeros((7,15))
+    linear[-2:] = .07*rng.normal(size=(2,15))
+    z = .12*rng.normal(size=15)
+    d = .3*rng.normal(size=15)
+    s = rng.uniform(.001,.018,size=7)
+    coupled = Geometry(probes,linear)
+    for selected in (slice(None),slice(0,5),slice(5,7)):
+        step = coupled.direct(z,d,s,active=selected)
+        assert step.status == 'qcqp_certified'
+        assert step.dual.shape == s[selected].shape
+        assert np.max((coupled.costs(z,step.u)-s)[selected])<=1e-10
     print('CPU_GATES_PASS',flush=True)
 
 
