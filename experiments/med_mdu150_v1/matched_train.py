@@ -12,9 +12,10 @@ from span_train import terms
 from train_pair import save_new, state_digest
 
 
-def train_step(runtime, hook, expert, batches, rows, lock, arm, step, counts):
+def train_step(runtime, hook, expert, batches, rows, lock, arm, step, counts, *, chosen=None):
     n = lock['answer_tokens']
-    chosen = (0, 1 + (step - 1) % 4)
+    if chosen is None:
+        chosen = (0, 1 + (step - 1) % 4)
     def calculate(i):
         view = lock['views'][i]
         spans = lock['spans']
