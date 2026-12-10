@@ -45,32 +45,43 @@ class Step:
     info: dict
 
 
+def row_basis(rows):
+    norms = np.linalg.norm(rows,axis=1)
+    nz = norms>0
+    rows = rows[nz]/norms[nz,None]
+    if not len(rows):
+        return np.zeros((rows.shape[1],0))
+    _, sv, Vt = np.linalg.svd(rows,full_matrices=False)
+    # Discard only numerical dependencies.
+    basis = Vt[sv > np.finfo(float).eps*max(rows.shape)*sv[0]].T.copy()
+    if np.max(np.linalg.norm(rows-(rows@basis)@basis.T,axis=1))>1e-10:
+        raise ValueError('Subspace residual too large')
+    return basis
+
+
 class Geometry:
-    def __init__(self, J, g, positive_count=5, decay=.1, ridge=None):
+    def __init__(self, J, g, positive_count=5, decay=.1, ridge=None, *, metric_F=None):
         J, g = array(J, 3).copy(), array(g, 2).copy()
         m, r, p = J.shape
         if g.shape != (m, p) or not (0 < positive_count < m) or min(r, p) < 1:
             raise ValueError('Expected J[m,r,p], g[m,p] and two nonempty groups')
         n = positive_count
-        F = np.vstack((J[:n].reshape(-1,p)/np.sqrt(n), J[n:].reshape(-1,p)/np.sqrt(m-n)))
+        if metric_F is None:
+            F = np.vstack((J[:n].reshape(-1,p)/np.sqrt(n), J[n:].reshape(-1,p)/np.sqrt(m-n)))
+        else:
+            if ridge is None:
+                raise ValueError('The original ridge is required with a fixed metric')
+            F = array(metric_F,2).copy()
+            if F.shape[1] != p:
+                raise ValueError('Metric factor dimension differs')
         ridge = max(1e-5, .01*float(np.sum(F*F))) if ridge is None else float(ridge)
         if not (np.isfinite([decay,ridge]).all() and decay>=0 and ridge>0):
             raise ValueError('Bad metric')
         self.J, self.g, self.F, self.ridge, self.decay = J,g,F,ridge,decay
         self.m,self.p = m,p
-        # Include the independent linear terms. F is already in span(J).
-        rows = np.vstack((J.reshape(-1,p), g))
-        norms = np.linalg.norm(rows,axis=1)
-        nz = norms>0
-        rows = rows[nz]/norms[nz,None]
-        if len(rows):
-            _, sv, Vt = np.linalg.svd(rows,full_matrices=False)
-            # Remove only machine-level dependent directions, never a tuned truncation.
-            self.Q = Vt[sv > np.finfo(float).eps*max(rows.shape)*sv[0]].T.copy()
-            if np.max(np.linalg.norm(rows-(rows@self.Q)@self.Q.T,axis=1))>1e-10:
-                raise ValueError('Subspace residual too large')
-        else:
-            self.Q = np.zeros((p,0))
+        constraint_rows = np.vstack((J.reshape(-1,p), g))
+        self.constraint_basis = row_basis(constraint_rows)
+        self.Q = self.constraint_basis if metric_F is None else row_basis(np.vstack((constraint_rows,F)))
         self.k = self.Q.shape[1]
         self.R = J@self.Q
         self.M = self.R.transpose(0,2,1)@self.R
@@ -101,7 +112,8 @@ class Geometry:
         linear = self.g@d + np.sum((self.J@z)*jd,axis=1)
         alpha = scalar_alpha(linear[active],(.5*np.sum(jd*jd,axis=1))[active],s[active])
         b = alpha*d
-        n = d-(1-alpha)*(self.Q@(self.Q.T@d))
+        q = self.constraint_basis
+        n = d-(1-alpha)*(q@(q.T@d))
         return b,n,alpha
 
     def direct(self,z,d,s,*,tol=1e-10,maxiter=100,active=slice(None)):

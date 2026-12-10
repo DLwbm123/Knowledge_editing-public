@@ -16,7 +16,7 @@ from .analytic_mdu_pilot import accuracy_rows
 from .analytic_mdu_window import BLOCK, SLACK, STEPS, WindowBudget
 from .analytic_protection_coverage import hold_metrics
 from .analytic_qcqp import Geometry, scalar_alpha
-from .analytic_single_core import teacher
+from .analytic_single_core import kl, seed_for, teacher
 from .g0_prepare import norm
 from .g0_t1g import digest, read, save
 from .analytic_adam_rejection import runtime_for
@@ -127,6 +127,31 @@ class Solvers(WindowBudget):
     def __init__(self, runtime, expert, hook, protected, base, rows, counters):
         super().__init__(runtime,expert,hook,protected,base,rows,counters)
         self.geo = Geometry(self.sketches.numpy(),self.linear.numpy(),decay=DECAY,ridge=self.damping)
+        self.initial_metric = self.geo
+        self.center = None
+
+    def point(self):
+        absolute = super().point()
+        return absolute if self.center is None else absolute-self.center
+
+    def refresh(self, rows, exact, next_step):
+        self.center = super().point()
+        self.sketches = []
+        linear = []
+        for (batch, reference, baseline), row, accepted in zip(self.constraints, rows, exact, strict=True):
+            logits, _ = teacher(self.runtime,batch,self.hook)
+            risk = kl(logits.double(),reference)-baseline
+            assert abs(float(risk.detach())-float(accepted))<=1e-9
+            linear.append(self.gradient(risk,retain=True))
+            self.sketch(logits,seed_for(row))
+        self.linear = torch.stack(linear)
+        self.sketches = torch.stack(self.sketches)
+        metric = self.initial_metric
+        self.geo = Geometry(self.sketches.numpy(),self.linear.numpy(),decay=metric.decay,
+                            ridge=metric.ridge,metric_F=metric.F)
+        assert np.array_equal(self.geo.F,metric.F) and self.geo.k<=119
+        return dict(next_step=next_step,dimension=self.geo.k,risk=exact.tolist(),
+                    center_norm=float(self.center.norm()))
 
     def candidates(self, z, d, slack, arms):
         geo = self.geo
@@ -228,13 +253,15 @@ def restore(state,expert,optimizer):
     np.random.set_state(np_state)
 
 
-def window_fit(r, expert, optimizer, guard, objective, arm, total, *, first_attempt=None):
-    assert first_attempt is None or total == BLOCK
+def window_fit(r, expert, optimizer, guard, objective, arm, total, *,
+               first_attempt=None, block=BLOCK, refresh_rows=None):
+    assert first_attempt is None or (total == BLOCK and block == BLOCK and refresh_rows is None)
     exact = guard.exact()
     accepted, attempts, shadow = [], [], []
-    for first in range(1,total+1,BLOCK):
+    refreshes = []
+    for first in range(1,total+1,block):
         start = snapshot(expert,optimizer)
-        stop = min(total,first+BLOCK-1)
+        stop = min(total,first+block-1)
         offset = exact-guard.prediction(guard.point())
         for trial,fraction in enumerate(SLACK,1):
             notes, points = [], {}
@@ -273,6 +300,10 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total, *, first_atte
                     identified[point['step']]['criteria'].append(name)
                 for item in identified.values():
                     shadow.append(guard.reduced_audit(item))
+                if refresh_rows is not None and stop<total and any(
+                        not torch.equal(start[0][key],getattr(expert,key)) for key in CORES):
+                    refreshes.append(guard.refresh(refresh_rows,exact,stop+1))
+                    print('GEOMETRY_REFRESHED',stop+1,flush=True)
                 break
             restore(start,expert,optimizer)
             if first_attempt is not None:
@@ -282,10 +313,14 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total, *, first_atte
     final = guard.exact()
     assert torch.equal(final,exact) and float(final.max())<=CAP+1e-9
     assert len(accepted)==total
-    return dict(trace=accepted,attempts=attempts,shadow=shadow,terminal_kl=final.tolist())
+    result = dict(trace=accepted,attempts=attempts,shadow=shadow,terminal_kl=final.tolist())
+    if refresh_rows is not None:
+        result['refreshes'] = refreshes
+    return result
 
 
-def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=None):
+def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=None,
+              block=BLOCK, refresh=False, assess=None):
     from experiments.med_mdu150_v1.matched_train import train_step
     from structures import optimizer_for
 
@@ -310,9 +345,11 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=Non
                                 chosen=chosen)
             runtime.forwards += 4
             return dict(result,view=(chosen or chosen_views('A0',step))[1])
+        baseline = assess(runtime,hook,setup) if assess is not None else None
         if arm in GUARDED:
             guard = Solvers(runtime,expert,hook,protected,base,guard_rows,counters)
-            result = window_fit(runtime,expert,optimizer,guard,objective,arm,limit,first_attempt=first_attempt)
+            result = window_fit(runtime,expert,optimizer,guard,objective,arm,limit,first_attempt=first_attempt,
+                                block=block,refresh_rows=guard_rows if refresh else None)
         else:
             result = dict(trace=[])
             for step in range(1,limit+1):
@@ -320,6 +357,8 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=Non
                 optimizer.step()
                 if step==1 or step%40==0:
                     print('FIT_PROGRESS',arm,step,flush=True)
+        if assess is not None:
+            result.update(baseline=baseline,terminal_task=assess(runtime,hook,setup))
     result.update(counters, seconds=time.monotonic()-opened, forwards=runtime.forwards-initial_forwards)
     if limit==STEPS:
         state = {k:v.detach().cpu().clone() for k,v in expert.state_dict().items()}
