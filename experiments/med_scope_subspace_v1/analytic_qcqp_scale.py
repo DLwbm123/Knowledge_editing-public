@@ -128,20 +128,27 @@ def fit(root,phase,lane):
                 continue
             if setup is None:
                 setup = prepare(runtime,item)
-            train_one(runtime,item,setup,out,idx,arm,block=10,refresh=True,assess=fixed_task)
+            if job.get('train_caps') is not None:
+                assert [r['role'] for r in setup[-1]]==['native']+['fit']*4+['train_ind']*2
+            train_one(runtime,item,setup,out,idx,arm,block=10,refresh=True,assess=fixed_task,
+                      train_caps=job.get('train_caps'))
     assert runtime.generations==0
 
 
 def lock(root,phase):
     out = root/phase
     panel = read(out/'panel.json')
+    train_caps = read(root/'job.json').get('train_caps')
     all_states = []
     for idx in range(panel['n']):
         states = {}
         for arm in schedule(root,phase):
             trace = read(out/f'fit{idx}.{arm}.json')
             state = digest(out/f's{idx}.{arm}.pt')
-            assert trace['state']==state and len(trace['trace'])==160 and max(trace['terminal_kl'])<=.001+1e-9
+            caps = train_caps if train_caps is not None else [.001]*7
+            assert train_caps is None or trace['train_caps']==caps
+            assert trace['state']==state and len(trace['trace'])==160
+            assert all(v<=cap+1e-9 for v,cap in zip(trace['terminal_kl'],caps,strict=True))
             states[arm] = state
         all_states.append(states)
     save(out/'weights.lock.json',dict(panel=digest(out/'panel.json'),states=all_states))
@@ -170,7 +177,8 @@ def score(root,phase,lane):
     assert weights['panel']==digest(out/'panel.json')
     items = read(file_for(out,'train'))
     held = evaluation(root,phase,panel,items)
-    runtime = runtime_for(out,read(root/'job.json'),30000,1300)
+    job = read(root/'job.json')
+    runtime = runtime_for(out,job,30000,1300)
     for idx in range(lane,panel['n'],2):
         target = out/f'case{idx}.json'
         if target.is_file():
@@ -197,16 +205,29 @@ def score(root,phase,lane):
                  refreshes=len(trace['refreshes']),terminal_training_kl=trace['terminal_kl'],
                  reduction=trace['baseline']['mean']-trace['terminal_task']['mean'],
                  statuses=dict(counts),d_fallback_rate=falls/max(1,sum(counts.values())))
+            if job.get('train_caps') is not None:
+                maximum_error = max(0.,*(max(a['proxy_error']) for a in trace['attempts']
+                                         if a['proxy_error'] is not None))
+                costs[arm].update(train_caps=trace['train_caps'],terminal_slack=trace['terminal_training_slack'],
+                                  max_positive_proxy_error=maximum_error,
+                                  skipped=sum(s.get('skipped',False) for s in trace['trace']))
         experts = {arm:runtime.expert(owner,state) for arm,state in states.items()}
         groups = {}
         for name in ('official','held'):
             groups[name],_ = accuracy_rows(runtime,owner,experts,rec[name])
-        observed = evaluate(runtime,bundle,None,states,include_held=False)
+        raw_independent = [] if job.get('train_caps') is not None else None
+        observed = evaluate(runtime,bundle,None,states,include_held=False,independent_outputs=raw_independent)
         locality = {}
         for arm in states:
             keep = all(e['arms'][arm]['hit'] or not e['arms']['mdu']['hit'] for e in observed)
             metric = hold_metrics([e for e in observed if e['role']=='hold_ind'],arm)
             locality[arm] = dict(metric,keep=keep,passes=bool(metric['passes'] and keep))
+        if raw_independent is not None:
+            private = out/f'independent{idx}.private.json'
+            if private.is_file():
+                assert read(private)==raw_independent
+            else:
+                save(private,raw_independent)
         save(target,dict(index=idx+1,events=groups,protected=observed,locality=locality,costs=costs))
         print('CASE_COMPLETE',idx+1,flush=True)
 
@@ -257,7 +278,8 @@ def collect(root,phase):
             if all(matched[k]['gate'] for k in keys):
                 winner = arm
                 break
-        bound = read(root/'1'/'panel.json')['n']
+        margin_only = read(root/'job.json').get('train_caps') is not None
+        bound = None if margin_only else read(root/'1'/'panel.json')['n']
         save(root/'decision.json',dict(winner=winner,independent_roster_n=bound,
                                      admit=bool(winner and bound==COUNT)))
         print('DEVELOPMENT_LOCKED',winner,bound,flush=True)

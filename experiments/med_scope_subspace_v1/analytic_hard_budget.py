@@ -352,7 +352,7 @@ def choose(runtime,bundle,lock):
 
 
 @torch.no_grad()
-def evaluate(runtime,bundle,lock,states, *, include_held=True):
+def evaluate(runtime,bundle,lock,states, *, include_held=True, independent_outputs=None):
     owner=bundle['owner']
     rows=([bundle['held']] if include_held else [])+[bundle['native'],*bundle['fit'],*bundle['hold_ind']]
     routes=runtime.frozen_routes(rows)
@@ -370,6 +370,7 @@ def evaluate(runtime,bundle,lock,states, *, include_held=True):
             base_answer=norm(runtime.runtime.adapter.tokenizer.decode(row['base_tokens'],skip_special_tokens=True))
         competing=make_batch(runtime,dict(row,answer=lock['held_med']['text'])) if family=='held' else None
         outcome={}
+        raw_independent={} if independent and independent_outputs is not None else None
         for method,expert in arms.items():
             with mounted(runtime,expert) as hook:
                 y,t=teacher(runtime,b,hook)
@@ -377,6 +378,8 @@ def evaluate(runtime,bundle,lock,states, *, include_held=True):
                 margin=teacher_value-float(target_score(*teacher(runtime,competing,hook))) if competing is not None else None
             prediction=generate(runtime,row,expert)
             actual=norm(prediction['text'])
+            if raw_independent is not None:
+                raw_independent[method] = prediction
             if method=='med' and family=='held':
                 assert actual==norm(lock['held_med']['text']) and not prediction['cap']
             outcome[method]=dict(score=None if independent else teacher_value,
@@ -386,6 +389,8 @@ def evaluate(runtime,bundle,lock,states, *, include_held=True):
                 target_trigger=bool(actual and actual==norm(bundle['native']['answer']) and not prediction['cap']),
                 noanswer=nonanswer(prediction['text'],row['answer'] or '') if family=='held' else None,
                 cap=prediction['cap'])
+        if raw_independent is not None:
+            independent_outputs.append(dict(query=row['id'],arms=raw_independent))
         observations.append(dict(role=family,route_owner=routes[row['id']]==owner,arms=outcome))
     return observations
 

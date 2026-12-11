@@ -254,9 +254,14 @@ def restore(state,expert,optimizer):
 
 
 def window_fit(r, expert, optimizer, guard, objective, arm, total, *,
-               first_attempt=None, block=BLOCK, refresh_rows=None):
+               first_attempt=None, block=BLOCK, refresh_rows=None, train_caps=None):
     assert first_attempt is None or (total == BLOCK and block == BLOCK and refresh_rows is None)
     exact = guard.exact()
+    caps = torch.full_like(exact,CAP) if train_caps is None else torch.as_tensor(train_caps,dtype=exact.dtype)
+    if caps.shape!=exact.shape or not bool((torch.isfinite(caps)&(caps>0)&(caps<=CAP)).all()):
+        raise ValueError('Invalid training caps')
+    if not bool((exact<=caps+1e-9).all()):
+        raise ValueError('Training segment starts over its global budget')
     accepted, attempts, shadow = [], [], []
     refreshes = []
     for first in range(1,total+1,block):
@@ -265,7 +270,7 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total, *,
         offset = exact-guard.prediction(guard.point())
         for trial,fraction in enumerate(SLACK,1):
             notes, points = [], {}
-            ceiling = exact+fraction*(CAP-exact).clamp_min(0.)
+            ceiling = exact+fraction*(caps-exact).clamp_min(0.)
             for step in range(first,stop+1):
                 if float((guard.prediction(guard.point())+offset-ceiling).max())>1e-9:
                     break
@@ -283,10 +288,12 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total, *,
                     print('FIT_PROGRESS',arm,step,'attempt',trial,flush=True)
             complete = len(notes)==stop-first+1
             observed = guard.exact() if complete else None
-            passes = complete and float(observed.max())<=CAP+1e-9
+            passes = complete and bool((observed<=caps+1e-9).all())
             attempts.append(dict(start=first,stop=stop,fraction=fraction,passed=passes,
                 measured=observed.tolist() if complete else None, notes=notes,
                 proxy_error=(observed-guard.prediction(guard.point())-offset).tolist() if complete else None))
+            if train_caps is not None:
+                attempts[-1]['ceiling'] = ceiling.tolist()
             print('BLOCK_CHECK',arm,stop,trial,int(passes),flush=True)
             if first_attempt is not None:
                 first_attempt(guard, attempts[-1])
@@ -311,16 +318,18 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total, *,
         if not passes:
             accepted.extend(dict(step=i,skipped=True,applied=False) for i in range(first,stop+1))
     final = guard.exact()
-    assert torch.equal(final,exact) and float(final.max())<=CAP+1e-9
+    assert torch.equal(final,exact) and bool((final<=caps+1e-9).all())
     assert len(accepted)==total
     result = dict(trace=accepted,attempts=attempts,shadow=shadow,terminal_kl=final.tolist())
+    if train_caps is not None:
+        result.update(train_caps=caps.tolist(),terminal_training_slack=(caps-final).tolist())
     if refresh_rows is not None:
         result['refreshes'] = refreshes
     return result
 
 
 def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=None,
-              block=BLOCK, refresh=False, assess=None):
+              block=BLOCK, refresh=False, assess=None, train_caps=None):
     from experiments.med_mdu150_v1.matched_train import train_step
     from structures import optimizer_for
 
@@ -349,7 +358,7 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=Non
         if arm in GUARDED:
             guard = Solvers(runtime,expert,hook,protected,base,guard_rows,counters)
             result = window_fit(runtime,expert,optimizer,guard,objective,arm,limit,first_attempt=first_attempt,
-                                block=block,refresh_rows=guard_rows if refresh else None)
+                                block=block,refresh_rows=guard_rows if refresh else None,train_caps=train_caps)
         else:
             result = dict(trace=[])
             for step in range(1,limit+1):
@@ -363,10 +372,14 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=Non
     if limit==STEPS:
         state = {k:v.detach().cpu().clone() for k,v in expert.state_dict().items()}
         path = out/f's{index}.{arm}.pt'
-        with path.open('xb') as file:
+        pending = path.with_suffix('.pt.pending')
+        if path.exists():
+            raise FileExistsError(path)
+        with pending.open('xb') as file:
             torch.save(state,file)
-        loaded = torch.load(path,map_location='cpu',weights_only=True)
+        loaded = torch.load(pending,map_location='cpu',weights_only=True)
         assert runtime.state_digest(state)==runtime.state_digest(loaded)
+        pending.rename(path)
         if arm=='A0':
             mdu = runtime.checkpoint('MDU',owner)
             direction = torch.cat([(mdu[k].double()-med[k]).flatten() for k in CORES])
