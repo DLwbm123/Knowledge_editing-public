@@ -163,7 +163,7 @@ def evaluation(root,phase,panel,items):
         rows = [rows[i] for i in panel['selected']]
     for item,rec in zip(items,rows,strict=True):
         b = item['bundle']
-        trained = {norm(r['question']) for r in [b['native'],*b['fit'],*b['train_ind'],item['hard']]}
+        trained = {norm(r['question']) for r in [b['native'],*b['fit'],*b['train_ind'],*item.get('extra',()),item['hard']]}
         tested = [*rec['hold'],*rec['held'],*rec['official']]
         assert not trained.intersection(norm(r['question']) for r in tested)
         assert all(r['image_sha256']==b['native']['image_sha256'] for r in tested)
@@ -196,7 +196,7 @@ def score(root,phase,lane):
             trace = read(out/f'fit{idx}.{arm}.json')
             notes = [s for a in trace['attempts'] for s in a['notes']]
             counts = Counter(s.get('status','feasible_adam') for s in notes if s['trigger'])
-            falls = sum(v for k,v in counts.items() if k!='qcqp_certified') if arm=='D' else 0
+            falls = sum(v for k,v in counts.items() if k!='qcqp_certified') if arm.startswith('D') else 0
             costs[arm] = dict(seconds=trace['seconds'],forwards=trace['forwards'],
                  protection_backwards=trace['budget_backwards'],proposal_count=len(notes),
                  written=sum(s['applied'] for s in trace['trace']),
@@ -241,7 +241,7 @@ def contrast(cases,left,right):
         old,new = [case['locality'][a]['passes'] for a in (left,right)]
         more_damage = any(e['arms'][left]['hit'] and not e['arms'][right]['hit']
                           for e in case['protected'])
-        valid_d = right!='D' or case['costs']['D']['d_fallback_rate']<=.05
+        valid_d = not right.startswith('D') or case['costs'][right]['d_fallback_rate']<=.05
         results.append(dict(roles,locality_before=old,locality_after=new,additional_damage=more_damage,
                             positive_evidence_eligible=valid_d))
     clean = all(not (r['official']['losses'] or r['held']['losses'] or r['additional_damage']

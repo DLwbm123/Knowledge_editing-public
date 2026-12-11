@@ -1,6 +1,7 @@
 """Five fixed source images, six matched MED continuations, one locked evaluation."""
 from copy import deepcopy
 from dataclasses import replace
+from hashlib import sha256
 import math
 from pathlib import Path
 import random
@@ -11,7 +12,7 @@ import torch
 
 from .analytic_budget_projection import project_direction, check_projection
 from .analytic_hard_budget import CAP, evaluate, make_batch
-from .analytic_mdu_integrated import CORES, DECAY
+from .analytic_mdu_integrated import CORES, DECAY, RIDGE
 from .analytic_mdu_pilot import accuracy_rows
 from .analytic_mdu_window import BLOCK, SLACK, STEPS, WindowBudget
 from .analytic_protection_coverage import hold_metrics
@@ -124,10 +125,20 @@ def prepare(runtime, item):
 
 
 class Solvers(WindowBudget):
-    def __init__(self, runtime, expert, hook, protected, base, rows, counters):
+    def __init__(self, runtime, expert, hook, protected, base, rows, counters, metric_count=None):
         super().__init__(runtime,expert,hook,protected,base,rows,counters)
-        self.geo = Geometry(self.sketches.numpy(),self.linear.numpy(),decay=DECAY,ridge=self.damping)
-        self.initial_metric = self.geo
+        j, g = self.sketches.numpy(), self.linear.numpy()
+        if metric_count is None or metric_count == len(rows):
+            self.geo = self.initial_metric = Geometry(j,g,decay=DECAY,ridge=self.damping)
+        else:
+            assert 5 < metric_count < len(rows)
+            original = self.sketches[:metric_count]
+            self.fisher = torch.cat((original[:5].flatten(0,1)/math.sqrt(5),
+                                     original[5:].flatten(0,1)/math.sqrt(metric_count-5)))
+            self.damping = max(1e-5, RIDGE*float(self.fisher.square().sum()))
+            self.initial_metric = Geometry(j[:metric_count],g[:metric_count],decay=DECAY,
+                                           ridge=self.damping)
+            self.geo = Geometry(j,g,decay=DECAY,ridge=self.damping,metric_F=self.initial_metric.F)
         self.center = None
 
     def point(self):
@@ -149,7 +160,8 @@ class Solvers(WindowBudget):
         metric = self.initial_metric
         self.geo = Geometry(self.sketches.numpy(),self.linear.numpy(),decay=metric.decay,
                             ridge=metric.ridge,metric_F=metric.F)
-        assert np.array_equal(self.geo.F,metric.F) and self.geo.k<=119
+        maximum_rank = len(metric.F) + len(self.linear)*(1 + self.sketches.shape[1])
+        assert np.array_equal(self.geo.F,metric.F) and self.geo.k<=maximum_rank
         return dict(next_step=next_step,dimension=self.geo.k,risk=exact.tolist(),
                     center_norm=float(self.center.norm()))
 
@@ -329,7 +341,7 @@ def window_fit(r, expert, optimizer, guard, objective, arm, total, *,
 
 
 def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=None,
-              block=BLOCK, refresh=False, assess=None, train_caps=None):
+              block=BLOCK, refresh=False, assess=None, train_caps=None, metric_count=None, state_arm=None):
     from experiments.med_mdu150_v1.matched_train import train_step
     from structures import optimizer_for
 
@@ -356,7 +368,11 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=Non
             return dict(result,view=(chosen or chosen_views('A0',step))[1])
         baseline = assess(runtime,hook,setup) if assess is not None else None
         if arm in GUARDED:
-            guard = Solvers(runtime,expert,hook,protected,base,guard_rows,counters)
+            guard = Solvers(runtime,expert,hook,protected,base,guard_rows,counters,metric_count)
+            if metric_count is not None:
+                metric = guard.initial_metric
+                metric_digest = sha256(metric.F.tobytes() +
+                                       np.asarray([metric.ridge,metric.decay]).tobytes()).hexdigest()
             result = window_fit(runtime,expert,optimizer,guard,objective,arm,limit,first_attempt=first_attempt,
                                 block=block,refresh_rows=guard_rows if refresh else None,train_caps=train_caps)
         else:
@@ -368,10 +384,13 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=Non
                     print('FIT_PROGRESS',arm,step,flush=True)
         if assess is not None:
             result.update(baseline=baseline,terminal_task=assess(runtime,hook,setup))
+    if metric_count is not None:
+        result['fixed_metric'] = metric_digest
     result.update(counters, seconds=time.monotonic()-opened, forwards=runtime.forwards-initial_forwards)
     if limit==STEPS:
         state = {k:v.detach().cpu().clone() for k,v in expert.state_dict().items()}
-        path = out/f's{index}.{arm}.pt'
+        result_arm = state_arm or arm
+        path = out/f's{index}.{result_arm}.pt'
         pending = path.with_suffix('.pt.pending')
         if path.exists():
             raise FileExistsError(path)
@@ -388,8 +407,8 @@ def train_one(runtime,item,setup,out,index,arm,limit=STEPS, *, first_attempt=Non
             result['replay'] = dict(weight_equal=bool(torch.count_nonzero(error)==0),error=delta)
             assert delta<=.01, 'A0 historical reproduction difference exceeds 1%'
         result['state'] = digest(path)
-        save(out/f'fit{index}.{arm}.json',result)
-        print('ARM_LOCKED',index+1,arm,flush=True)
+        save(out/f'fit{index}.{result_arm}.json',result)
+        print('ARM_LOCKED',index+1,result_arm,flush=True)
     return result
 
 
