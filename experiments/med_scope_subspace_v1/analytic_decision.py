@@ -72,6 +72,10 @@ def roster(job):
                 assert digest(path)==read(hist/'weights.lock.json')['states'][i]['A1']
                 paths['A1']=path
                 past['A1']=read(hist/f'case{i}.json')
+                # The A1 archive uses held_family for the same ordered holdout rows.
+                events = past['A1']['events']
+                assert [v['family'] for v in events['held_family']]==[v['family'] for v in h['held']]
+                events['held'] = events['held_family']
             groups = dict(hold_ind=h['hold'],native=[b['native']],fit=b['fit'],
                           official=h['official'],held=h['held'])
             records.append((phase,i,item,groups,paths,past))
@@ -228,7 +232,16 @@ def run(out):
                 target = out/(key+'.json')
                 private = out/(key+'.private.json')
                 if target.exists():
-                    assert private.exists()
+                    prev = read(target)
+                    saved = read(private)
+                    assert saved['id']==row['id'] and saved['owner']==owner
+                    assert saved['weights']=={a:rt.state_digest(w) for a,w in states.items()}
+                    assert set(prev['trace'])==set(experts)-{'med'}
+                    # Carry forward completed work, excluding any interrupted attempt.
+                    rt.generations += len(prev['seconds'])
+                    if 'delta' in prev['arms']['med']:
+                        rt.forwards += 1+len(experts)
+                    rt.budget()
                     continue
                 metrics = locality(rt,row,experts) if role not in ('native','fit','official','held') else {}
                 base_text = norm(rt.runtime.adapter.tokenizer.decode(row['base_tokens'],
