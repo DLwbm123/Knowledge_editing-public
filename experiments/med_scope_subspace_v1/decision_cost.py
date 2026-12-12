@@ -87,6 +87,10 @@ def constrained_costs(logb, med, end, linear):
     # Use the previous method's exact agreement branch and decision ties.
     edit = ~same & (gap>0)
     frozen = torch.where(same,km,torch.where(edit,with_margin.cost,ke))
+    winner = torch.where(same,med.argmax(1),torch.where(edit,with_margin.logp.argmax(1),y))
+    flips = int((winner!=y).sum())
+    if flips:
+        raise ArithmeticError('The strict projected winner changed')
     if (zero.cost-with_margin.cost).max()>1e-9 or (with_margin.cost-ke).max()>1e-9:
         raise ArithmeticError('Infeasible lower bound')
     deviation = gap-(logl.gather(1,y[:,None])[:,0]-logl.scatter(1,y[:,None],-torch.inf).amax(1))
@@ -95,6 +99,6 @@ def constrained_costs(logb, med, end, linear):
     return dict(absolute_med=float(km.mean()),absolute_raw=float(ke.mean()),
                 absolute_line=float(kl.mean()),absolute_pooled=float(frozen.mean()),
                 absolute_all_weak=float(zero.cost.mean()),absolute_all_margin=float(with_margin.cost.mean()),
-                changed=int((~same).sum()),changed_ties=int((~same & ~edit).sum()),
+                winner_changes=flips,changed=int((~same).sum()),changed_ties=int((~same & ~edit).sum()),
                 line_margin_shortfall=float(deviation[edit].clamp_min(0).max()) if edit.any() else 0.,
                 pooled_max=int(with_margin.pooled.max()),positions=len(y))
