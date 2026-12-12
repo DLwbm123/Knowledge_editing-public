@@ -53,6 +53,33 @@ def result(tokens):
 
 
 class CausalTests(unittest.TestCase):
+    def test_protected_boundary(self):
+        from experiments.med_scope_subspace_v1.response_support_replay import support_selector
+        rule=support_selector(.5)
+        v=dict(score=.75,aligned=True,sufficient=True)
+        self.assertFalse(rule(v,None)['full'])
+        self.assertFalse(rule(v,(.5,.002))['full'])
+        self.assertTrue(rule(v,(.5,.003))['full'])
+        self.assertFalse(rule(dict(v,aligned=False),(.5,1.))['full'])
+        self.assertFalse(support_selector(1.)(v,(.1,1.))['full'])
+
+    def test_one_sided_callback_keeps_caches(self):
+        from experiments.med_scope_subspace_v1.response_support_replay import support_selector
+        with patch.object(driver,'pixels',return_value=(None,None)), \
+             patch.object(driver,'registered_similarity',return_value=(1.,1.)):
+            for upper in (0.,1.):
+                rt=ToyRuntime(2)
+                expert=SimpleNamespace(residual=lambda x:x)
+                params=dict(vc=np.ones(3),offset=0.,reference=None,scale=1.,
+                    low=np.zeros(2),axis=np.ones(2),centroid=np.ones(2),midpoint=np.zeros(2),
+                    positive_norm=2.,negative_norm=0.)
+                frozen=dict(calibration={'cut':[.5,.5]},threshold=2.)
+                raw,trace,d=driver.branch_decode(rt,{'id':'x'},expert,params,frozen,
+                                                 selector=support_selector(upper))
+                driver.verify_choice(raw,trace,d,result([0,0,1,3]),result([0,0,2,4]))
+                self.assertEqual(raw['tokens'],[0,0,2,4] if upper==0. else [0,0,1,3])
+
+
     def test_switch_and_cache(self):
         with patch.object(driver,'pixels',return_value=(None,None)), \
              patch.object(driver,'registered_similarity',return_value=(1.,1.)):

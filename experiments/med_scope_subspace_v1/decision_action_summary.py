@@ -39,7 +39,7 @@ def delta(row,a,sensitivity=False):
     t=row['forced']
     if not t or not t['valid']:
         return None
-    values=t['actual'] if sensitivity and a in POLICIES else t['absolute']
+    values=t['actual'] if sensitivity and a in t['actual'] else t['absolute']
     return values[a]-t['absolute']['med']
 
 
@@ -76,7 +76,7 @@ def metrics(rows,a):
         trigger=sum(v['trigger'] for v in outcomes),cap=sum(v['cap'] for v in outcomes),
         base_agreement=sum(bool(v['agrees_base']) for v in outcomes),
         base_token_agreement=sum(v['same_tokens'] for v in outcomes),
-        switches=sum(r['decision']['choices'][a] for r in rows) if a in POLICIES else None,
+        switches=sum(r['decision']['choices'][a] for r in rows) if a in POLICIES or (rows and a in rows[0]['decision']['choices']) else None,
         kl_n=len(valid),over=sum(v>BUDGET for v in d),
         over_replay=sum(delta(r,a,True)>BUDGET for r in valid),
         absolute_over=sum(r['forced']['absolute'][a]>BUDGET for r in valid),
@@ -105,7 +105,7 @@ def compare(rows,a,b):
     favorable,adverse=set(),set()
     for j,r in enumerate(rows):
         x,y=harms(r,a),harms(r,b)
-        if a in POLICIES and b in POLICIES and r['decision']['choices'][a]!=r['decision']['choices'][b]:
+        if a in r['decision']['choices'] and b in r['decision']['choices'] and r['decision']['choices'][a]!=r['decision']['choices'][b]:
             changes[role(r)]+=1
         for k in x:
             if x[k] and not y[k]:

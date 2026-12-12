@@ -249,7 +249,8 @@ def support(response,clip,sim,model,frozen):
 
 
 @torch.no_grad()
-def branch_decode(rt,row,expert,params,frozen):
+def branch_decode(rt,row,expert,params,frozen,*,selector=select):
+    """Use the original selector unless an explicit pre-fitted rule is supplied."""
     model=rt.runtime.llava_model()
     pair=CandidatePair(expert,rt.layer.out_features)
     forward=model.forward
@@ -290,7 +291,7 @@ def branch_decode(rt,row,expert,params,frozen):
         if tokens[0]!=tokens[1]:
             fork=len(trace)-1
             costs=disagreement(b,e)
-            choices=select(info,costs)
+            choices=selector(info,costs)
             # Whichever output we return supplies its own cache to the next step.
             return end if choices['full'] else base
         # Expose the Base distribution while keeping the candidate cache alive.
@@ -308,7 +309,7 @@ def branch_decode(rt,row,expert,params,frozen):
             model.forward=original
     assert info is not None and len(trace)>0
     if choices is None:
-        choices=select(info,None)
+        choices=selector(info,None)
     return answer,trace,dict(**info,fork=fork,costs=costs,choices=choices)
 
 
