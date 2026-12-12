@@ -864,6 +864,10 @@ MDU150、低通 3.0、R0 Top-5、VC 和全部负例固定。各臂先独立校�
 
 在同一批冻结前缀上，主臂 40 道压力题的 ΔKL 超限为开关 **9**、线段 **8**、全词表闭式投影 **1**。相对两者均新增通过的来源为旧面板三张图，零反向损失。新面板对线段没有新增通过。全词表投影没有改变首选，七道冲突题仍复述错误目标。30 道跨图问题保留原贪心整答的必要绝对 KL 最小为 **0.001508**，已高于 0.001。相对 MED 的预算优势不等于行为改善。[预登记](../med_scope_subspace_v1_20261128/MDU_DECISION_COST_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/MDU_DECISION_COST_REPORT_ZH.md) · [脱敏结果](../med_scope_subspace_v1_20261128/MDU_DECISION_COST_RESULTS.json)
 
+### 5.55 从首选保持转向整答选择
+
+在 10 个已曝光来源的 217 题上，首次分歧的全词表代价比同证据二值开关多保住 **2** 道官方题，**33/37 对 31/37**，零反向损失。完整方案 T1G **39/40**，70 条负例与 Base 的 128 token 内轨迹全部一致，4 条封顶。跨图冲突、强模糊、N5b 的目标触发均为零，冲突组 Base 自身精确命中仍为 0/7。只看图像能保住 D/D2 的 36/37，却改动五道同图回答，其中三道超限。完整方案丢掉三道原已答对的官方题，未过无损判据。[预登记](../med_scope_subspace_v1_20261128/MDU_DECISION_ACTION_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/MDU_DECISION_ACTION_REPORT_ZH.md) · [脱敏结果](../med_scope_subspace_v1_20261128/MDU_DECISION_ACTION_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
