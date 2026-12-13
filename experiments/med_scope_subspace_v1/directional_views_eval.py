@@ -99,14 +99,18 @@ def reference(legacy,role,j):
     return [r for r in legacy['protected'] if r['role']==key][j]['arms']
 
 
-def event_metrics(event,owner,experts,source,rt):
+def event_metrics(event,owner,experts,source,rt,*,audit_archive=None):
     q,role,j = event['row'],event['role'],event['number']
     negative = role in NEG
     if negative:
         batch = make_batch(rt,q,'base')
         base,t = teacher(rt,batch)
         assert q['base_tokens'][-1]==rt.eos and t.tolist()==q['base_tokens'][:-1]
-        assert torch.equal(base.argmax(-1),t)
+        if not torch.equal(base.argmax(-1),t):
+            # A historical, already frozen reference can differ from the current
+            # full-pass argmax. Only the explicitly bound archive can be audited.
+            assert role=='hold' and source is None and audit_archive is not None
+            audit_archive(q,batch,base,t)
         ref = base.double().log_softmax(-1)
     observed,raw = {},{}
     for arm,expert in experts.items():

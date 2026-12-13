@@ -142,8 +142,14 @@ class Inspected(Solvers):
         assert [int(optimizer.state[p]['step']) for p in self.params] == [j+1 for j in initial]
         self.calls += 1
         if self.calls == 1:
-            assert stat['applied'] and any(not torch.equal(p,v)
-                    for p,v in zip(self.params,old,strict=True))
+            changed = any(not torch.equal(p,v) for p,v in zip(self.params,old,strict=True))
+            assert stat['applied']==changed
+            if not changed:
+                # The optimizer step counter was checked above. Rejection may restore all FP32 values.
+                assert getattr(self,'keep_zero',False) and stat['norm']==0.
+                assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in self.params)
+                print('FIRST_NO_WRITE',stat.get('status','raw'),stat['trigger'],
+                      (self.diagnostic or {}).get('proposal_norm'),flush=True)
             self.first_step = sha256(self.point().numpy().tobytes()).hexdigest()
             print('FIRST_UPDATE', float(self.point().norm()), flush=True)
         assert stat['trigger'] == (self.diagnostic is not None)
@@ -160,7 +166,7 @@ def setup_for(setup, arm):
     return (*setup[:3], *(v[:n] for v in setup[3:]))
 
 
-def fit_arm(rt, root, i, arm, item, full, links):
+def fit_arm(rt, root, i, arm, item, full, links, *, keep_zero=False):
     from experiments.med_mdu150_v1.matched_train import train_step
     from structures import optimizer_for
 
@@ -190,6 +196,7 @@ def fit_arm(rt, root, i, arm, item, full, links):
             return dict(note, view=pair[1])
         before = fixed_task(rt, hook, setup)
         guard = Inspected(rt,expert,hook,protected,base,items,counters,7)
+        guard.keep_zero = keep_zero
         guard.setup, guard.audit, guard.calls = setup, None, 0
         metric = metric_digest(guard.initial_metric)
         assert metric == links['metric']
@@ -215,7 +222,7 @@ def fit_arm(rt, root, i, arm, item, full, links):
     save(root/f'fit{i}.{arm}.json', trial)
     print('SAVED', i+1, arm, len(trial['attempts']), round(trial['seconds'],1), flush=True)
 
-def check_file(root, i, arm, item, reference):
+def check_file(root, i, arm, item, reference, *, keep_zero=False):
     t = read(root/f'fit{i}.{arm}.json')
     assert t['fixed_metric'] == reference['metric'] and t['initial'] == item['initial']
     assert t['state'] == digest(root/f's{i}.{arm}.pt')
@@ -226,7 +233,11 @@ def check_file(root, i, arm, item, reference):
         if a['passed']:
             assert len(a['notes']) == 10
             assert all(y <= cap+1e-9 for y,cap in zip(a['measured'],caps(arm),strict=True))
-    assert any(a['applied'] for a in t['trace']) or all(a.get('skipped') for a in t['trace'])
+    if not any(a['applied'] for a in t['trace']):
+        if keep_zero:
+            assert all(a.get('skipped') or a['norm']==0. for a in t['trace'])
+        else:
+            assert all(a.get('skipped') for a in t['trace'])
     return t
 
 

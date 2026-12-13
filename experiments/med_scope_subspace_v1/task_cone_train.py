@@ -111,7 +111,7 @@ class Filter(Inspected):
         return result
 
 
-def fit_arm(rt, root, i, arm, item, full, links):
+def fit_arm(rt, root, i, arm, item, full, links, *, keep_zero=False):
     from experiments.med_mdu150_v1.matched_train import train_step
     from structures import optimizer_for
 
@@ -142,6 +142,7 @@ def fit_arm(rt, root, i, arm, item, full, links):
             return dict(note, view=pair[1])
         before = fixed_task(rt, hook, setup)
         guard = Filter(rt,expert,hook,protected,base,items,counters,7)
+        guard.keep_zero = keep_zero
         guard.setup, guard.audit, guard.calls = setup, None, 0
         guard.history,guard.label = [],arm
         guard.basis(1)
@@ -171,7 +172,7 @@ def fit_arm(rt, root, i, arm, item, full, links):
     print('SAVED', i+1, arm, len(trial['attempts']), round(trial['seconds'],1), flush=True)
 
 
-def check_file(root, i, arm, item, reference):
+def check_file(root, i, arm, item, reference, *, keep_zero=False):
     assert arm in ARMS
     t = read(root/f'fit{i}.{arm}.json')
     assert t['fixed_metric'] == reference['metric'] and t['initial'] == item['initial']
@@ -183,7 +184,11 @@ def check_file(root, i, arm, item, reference):
         if a['passed']:
             assert len(a['notes']) == 10
             assert all(y <= cap+1e-9 for y,cap in zip(a['measured'],caps('BV'),strict=True))
-    assert any(a['applied'] for a in t['trace']) or all(a.get('skipped') for a in t['trace'])
+    if not any(a['applied'] for a in t['trace']):
+        if keep_zero:
+            assert all(a.get('skipped') or a['norm']==0. for a in t['trace'])
+        else:
+            assert all(a.get('skipped') for a in t['trace'])
     return t
 
 
