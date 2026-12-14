@@ -1059,6 +1059,14 @@ GPU 6 单卡用时约 6 小时 34 分。所有 20 份权重锁定后统一评测
 
 [完整报告](../med_scope_subspace_v1_20261128/MDU_SEQUENCE_MASS_REPORT_ZH.md) · [匿名结果](../med_scope_subspace_v1_20261128/MDU_SEQUENCE_MASS_RESULTS.json)
 
+### 5.71 反事实读入能否同时保留问法和区分病例
+
+**固定线性投影 F21 未达标，按预登记未进入整答对照。** 在 §5.70 的七个已曝光来源、335 条输入上，只测最后一个提示 token 的实际写出向量。F21 保住原问和 FIT 35/35、T1G 28/28，但新问法只保住 22/56（要求 42），压力项只抑制 15/35（要求 25），其中冲突异图 2/8（要求 6）。同时满足两项图像条件的只有 1/7 图（要求 4）。没有新整答、KL 结论或 150 条验证。
+
+三个读入版本的拟合配对相同。原表示 X21、逐题减去四张背景图均值的 C21、可合并进权重的 F21 分别保留新问法 23、41、22 条，抑制同图主负例 57、68、57 条。F21 的 34 条失败新问法中，22 条写出方向与同题 MED 成钝角，C21 没有反向。三组都只能压住 3/21 个真实异图同问。逐题中心化有助于保留问法信号，代价是未缓存问题多四次背景前向，病例区分仍未解决。
+
+[预登记](../med_scope_subspace_v1_20261128/MDU_COUNTERFACTUAL_READ_PREREG_ZH.md) · [完整报告与逐图结果](../med_scope_subspace_v1_20261128/MDU_COUNTERFACTUAL_READ_REPORT_ZH.md) · [匿名数据](../med_scope_subspace_v1_20261128/MDU_COUNTERFACTUAL_READ_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
