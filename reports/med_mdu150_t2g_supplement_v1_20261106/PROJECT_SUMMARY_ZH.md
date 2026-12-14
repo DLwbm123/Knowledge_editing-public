@@ -1051,6 +1051,14 @@ GPU 6 单卡用时约 6 小时 34 分。所有 20 份权重锁定后统一评测
 
 [预登记](../med_scope_subspace_v1_20261128/MDU_SEQUENCE_MASS_PREREG_ZH.md) · [冻结重放与逐图结果](../med_scope_subspace_v1_20261128/MDU_SEQUENCE_MASS_AUDIT_ZH.md) · [匿名标记](../med_scope_subspace_v1_20261128/MDU_SEQUENCE_MASS_AUDIT.json)
 
+### 5.70 整答概率上限和相同接受集合的解析分布对照
+
+**在原 20 图中，整答解析投影保住了投影 U 相对整体缩步 BV 的 5/5 次新问法修复。** 新问法 120/160，全留出 217/278，相对 BV 修复 6、损失 0。负例仍有 16/199 条超限，177/200 严格通过，联合通过 5/20 图。同时修复且联合通过的图号为 14。
+
+主面板没有负例触发目标开关，匹配开关与解析分布在主负例上的差值必为零。压力组 98 道输入中接受 0 道，解析分布相对同一接受集合的匹配开关消除 0 条、新增 0 条超限。未接受任何负例，无法检验解析分布的局部性增益。保留原停止条件，不启动 150。
+
+[完整报告](../med_scope_subspace_v1_20261128/MDU_SEQUENCE_MASS_REPORT_ZH.md) · [匿名结果](../med_scope_subspace_v1_20261128/MDU_SEQUENCE_MASS_RESULTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
