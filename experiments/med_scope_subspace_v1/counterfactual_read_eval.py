@@ -23,6 +23,15 @@ def evaluation(root):
     assert sol['train']==digest(root/'train.lock.json')
     for i,v in zip(IDS,sol['cases'],strict=True):
         assert i==v['index'] and v['parameters']==digest(root/f'w{i}.pt')
+    panel,counts = held_roster(prev,old,bank,data)
+    freeze(root/'evaluation.lock.json',dict(solutions=digest(root/'solutions.lock.json'),
+           counts=counts,main=digest(old/'evaluation.private.json'),extras=digest(prev/'stress.private.json'),
+           bank=digest(bank/'events.private.json'),extra_image_overlap=0,same_image_holdout_text_overlap=0))
+    return cfg,data,panel
+
+
+def held_roster(prev,old,bank,data):
+    """Rebuild the same input order independently of archived parameter files."""
     f,g = old/'evaluation.private.json',prev/'stress.private.json'
     assert digest(f)==read(old/'evaluation.lock.json')['questions']
     assert digest(g)==read(prev/'evaluation.lock.json')['stress']
@@ -69,10 +78,7 @@ def evaluation(root):
                     fresh_same=42,fresh_other=21,cross_conflict=8,cross_nogold=4,cross_aligned=9,
                     owner_hold_vis=7,owner_n5b=7,**dict.fromkeys(T1,7))
     assert 21<=counts['official']<=28 and counts==dict(expected,official=counts['official'])
-    freeze(root/'evaluation.lock.json',dict(solutions=digest(root/'solutions.lock.json'),
-           counts=counts,main=digest(f),extras=digest(g),bank=digest(bank/'events.private.json'),
-           extra_image_overlap=0,same_image_holdout_text_overlap=0))
-    return cfg,data,panel
+    return panel,counts
 
 
 @torch.no_grad()
