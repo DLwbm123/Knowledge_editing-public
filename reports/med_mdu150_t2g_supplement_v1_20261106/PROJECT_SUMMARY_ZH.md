@@ -1206,6 +1206,22 @@ GPU 6 单卡用时约 6 小时 34 分。所有 20 份权重锁定后统一评测
 
 [预登记](../med_scope_subspace_v1_20261128/MDU_FIRST_RESPONSE_PREREG_ZH.md) · [权重溯源与恢复](../med_scope_subspace_v1_20261128/MDU_FIRST_RESPONSE_BINDING_ZH.md) · [逐臂配对、损失与复算](../med_scope_subspace_v1_20261128/MDU_FIRST_RESPONSE_REPORT_ZH.md) · [机器结果](../med_scope_subspace_v1_20261128/MDU_FIRST_RESPONSE_RESULTS.json) · [匿名逐题表](../med_scope_subspace_v1_20261128/MDU_FIRST_RESPONSE_EVENTS.json)
 
+### 5.79 首位置解析调幅的全库验证
+
+冻结 150 个专家和原 R0。A 为 MDU150，B 把首位置响应调到原问幅度，P 沿查询方向投影原问残差，并用训练图像、训练答案损失和首词纠正条件决定是否放行。原规则未通过。全库测出了泛化提升和明显的同图损害。
+
+| 方案 | T2G 修复 / 损失 | 编辑等权 T2G | 编辑等权 T2L | 两项调和平均 H | T2L 增量 KL 超限 /54 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MDU150 A | — | 85.61% | 96.77% | **90.85%** | 0 |
+| 直接调幅 B | 67 / 4 | 96.67% | 45.16%–54.84% | 61.56%–69.98% | 54 |
+| 解析校准 P | 57 / 1 | 95.44% | 50.00%–59.68% | 65.62%–73.44% | 49 |
+
+P 保住第一关的 52/62 道修复，挽回 3/4 道损失，另 14 道中修复 5 道。相对 A，T2G 提高 9.83 个百分点，按图像配对的 95% 区间 [7.40, 12.36]。同图 54 个事件中 22 个确定损失、3 个未知，KL 增量最高 0.592323。异图冲突组实际 R0 新增 1 次所选目标复述，固定来源则保留原有的 99/101 次来源复述。按未知的最有利情形，P 的 H 仍比 A 低 17.41 个百分点。H 是本项目的综合比较口径，局部性和泄漏须同时单列检查。
+
+调幅后 T2G 87/87、T2L 49/49 个事件的整答与 B 相同。事后检查发现，14 个同时有修复与超限的所选专家中，8 个至少有一道超限题的支持分优于修复题。只收紧同一个阈值无法同时保留这些修复并挡住全部超限。新文本含助手盲核，仍限已曝光开发队列。
+
+[原预登记](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_PREREG_ZH.md) · [综合目标](../med_scope_subspace_v1_20261128/MDU_OVERALL_SCOPE_TARGET_ZH.md) · [完整报告和配对区间](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_REPORT_ZH.md) · [机器结果](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_RESULTS.json) · [匿名事件](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_EVENTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
