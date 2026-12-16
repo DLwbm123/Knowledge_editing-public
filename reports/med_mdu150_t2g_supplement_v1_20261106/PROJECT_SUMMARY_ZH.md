@@ -1222,6 +1222,16 @@ P 保住第一关的 52/62 道修复，挽回 3/4 道损失，另 14 道中修�
 
 [原预登记](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_PREREG_ZH.md) · [综合目标](../med_scope_subspace_v1_20261128/MDU_OVERALL_SCOPE_TARGET_ZH.md) · [完整报告和配对区间](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_REPORT_ZH.md) · [机器结果](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_RESULTS.json) · [匿名事件](../med_scope_subspace_v1_20261128/MDU_AMPLITUDE_CALIBRATION_EVENTS.json)
 
+### 5.80 整答路径校验和训练置信上界
+
+**主方案 S 持平，未过关。** 训练原问及 FIT 高度饱和。若要求调幅后的整答总负对数似然不高于每条编辑最弱的训练正例，150 个上界的中位数为 0.00000460，135 个候选全部被拒绝。S 的 T0 为 150/150，T2G、T2L 和调和平均保持 85.61%、96.77%、90.85%，没有触发割线调幅。
+
+- 单独要求含 EOS 的训练目标联合概率大于一半，J 的 80 个候选均与贪心生成的完整 token 一致。在 T2G 上保留原 62 道中的 49 道，挽回 4/4 道损失，另 14 道中修复 4 道。共 53 修复、0 损失。T2G 94.89%，T2L 96.77%，H 95.82%，H 对 MDU150 的配对差为 +4.97 个百分点 [3.66, 6.37]。
+- J 仍未达到局部性要求。T2L 新增一次目标复述，KL 增量 0.243446。实际 R0 异图冲突新增一次所选目标复述，KL 增量 0.604613。只给旧方案 P 添加四象限图像检查，能挡住这一次异图误触发，同图的 49 次超限全部保留。
+- 上述对照不替换原主方案。下一轮提出的训练正负胜算边界已于观察本轮不分组触发数后、联结各消融得失前登记。
+
+[预登记](../med_scope_subspace_v1_20261128/MDU_RESPONSE_CERTIFICATE_PREREG_ZH.md) · [报告](../med_scope_subspace_v1_20261128/MDU_RESPONSE_CERTIFICATE_REPORT_ZH.md) · [机器结果](../med_scope_subspace_v1_20261128/MDU_RESPONSE_CERTIFICATE_RESULTS.json) · [匿名行动](../med_scope_subspace_v1_20261128/MDU_RESPONSE_CERTIFICATE_EVENTS.json)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
