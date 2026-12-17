@@ -1456,6 +1456,26 @@ GPU 5、6 在训练侧锁定后处理 3,278 条请求、3,643 个事件。全程
 
 [预登记](../med_scope_subspace_v1_20261128/MDU_PATH_SEARCH_PREREG_ZH.md) · [完整报告](../med_scope_subspace_v1_20261128/MDU_PATH_SEARCH_REPORT_ZH.md) · [结果](../med_scope_subspace_v1_20261128/MDU_PATH_SEARCH_RESULTS.json) · [匿名路径](../med_scope_subspace_v1_20261128/MDU_PATH_SEARCH_EVENTS.json) · [复算](../../experiments/med_scope_subspace_v1/path_search_summary.py)
 
+### 5.89 事实补全找到了额外路径，解析投影与多位置标量的最终选择完全相同
+
+**独立增益为 0 道，未达到 5 道的继续门槛。** 冻结 MDU150、R0 及 K-Dir 既有动作。GPU 5、6 先完成 442 个训练侧视图，再封存 571 道 T2G 的选择。17 道进入事实补全，生成 489 条候选续写。两组在全部 571 道上选中同一条路径或同时保留原回答，按预登记停止，未启动四组全量对照。
+
+| 31 道原错误上的检查 | 多位置标量 K | 解析投影 P | P 可行且 K 超预算 |
+| --- | ---: | ---: | ---: |
+| 展开路径数 | 385 | 398 | 32 |
+| 涉及题数 | 12 | 12 | 6 |
+| 减少缺词的路径数 | 310 | 317 | 24 |
+| 完整候选路径数 | 38 | 38 | 1 |
+| 有完整候选的题数 | 5 | 5 | 1 |
+
+32 条独有路径中，26 条仍缺词、3 条短语不连续、2 条限定信息检查未过。唯一通过的第 696 题要改第 7 和第 23 个词元，但更早的共同路径只改第 4 个词元就精确命中。六个实际选中的改动上，P 的单步 KL 代价均低于 K，两组生成相同的整答。
+
+- **共同收益。** 5 道原错题和 1 道原正确题改变了回答，整答精确匹配均由 510/571 增至 513/571。第 36 题可复用同文 CORE 确认修复，第 696、961 题首次精确命中。6 个新答案中有 5 个缺少同文判定，CORE 界限为 540–545/571。
+- **保护。** 原 52 道修复原样保留。原正确的 540 道中有 539 道保留原文，第 195 题改后精确命中但 CORE 未知。未重测 1,514 个保护事件，零新增超限仍只属于 §5.87 的 K-Dir。
+- **边界。** 两个新外框下 300 个训练正例均精确命中。候选与短语检查限于已曝光开发队列，不能据此推断不同表达或新病例的收益。两卡总历时约 21 分钟，新增约 8.3 MiB。
+
+[预登记](../med_scope_subspace_v1_20261128/MDU_FACT_COMPLETION_PREREG_ZH.md) · [完整报告和逐题表](../med_scope_subspace_v1_20261128/MDU_FACT_COMPLETION_REPORT_ZH.md) · [结果](../med_scope_subspace_v1_20261128/MDU_FACT_COMPLETION_RESULTS.json) · [匿名路径](../med_scope_subspace_v1_20261128/MDU_FACT_COMPLETION_EVENTS.json) · [复算](../../experiments/med_scope_subspace_v1/fact_completion_summary.py)
+
 ## 6. GitHub 和复现入口
 
 | 用途 | 仓库或版本 |
