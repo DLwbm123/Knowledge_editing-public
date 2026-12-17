@@ -1,0 +1,828 @@
+{
+  "registration": "84d5510193667ef631e89b7bc0921993fd38bc25",
+  "parent": "1b62148cf81e54f68efda47703e42f0013769cd7",
+  "training": {
+    "rewrite": {
+      "n": 150,
+      "images": 129,
+      "mismatch": 0,
+      "first": 0,
+      "two": 0,
+      "feasible": {
+        "1K": 0,
+        "1P": 0,
+        "2K": 0,
+        "2P": 0
+      },
+      "extra": 0
+    },
+    "independent": {
+      "n": 142,
+      "images": 123,
+      "mismatch": 140,
+      "first": 136,
+      "two": 104,
+      "feasible": {
+        "1K": 4,
+        "1P": 5,
+        "2K": 1,
+        "2P": 1
+      },
+      "extra": 1
+    }
+  },
+  "decision": {
+    "all": {
+      "n": 571,
+      "scanned": 36,
+      "paths": 310,
+      "P": 118,
+      "K": 113,
+      "P_events": 28,
+      "K_events": 28,
+      "extra_paths": 5,
+      "events": 5,
+      "images": 5,
+      "with_scalar": 5,
+      "queries": [
+        121,
+        314,
+        651,
+        891,
+        936
+      ]
+    },
+    "wrong": {
+      "n": 31,
+      "scanned": 15,
+      "paths": 135,
+      "P": 38,
+      "K": 36,
+      "P_events": 9,
+      "K_events": 9,
+      "extra_paths": 2,
+      "events": 2,
+      "images": 2,
+      "with_scalar": 2,
+      "queries": [
+        651,
+        891
+      ]
+    },
+    "right": {
+      "n": 540,
+      "scanned": 21,
+      "paths": 175,
+      "P": 80,
+      "K": 77,
+      "P_events": 19,
+      "K_events": 19,
+      "extra_paths": 3,
+      "events": 3,
+      "images": 3,
+      "with_scalar": 3,
+      "queries": [
+        121,
+        314,
+        936
+      ]
+    },
+    "advance": false
+  },
+  "all": {
+    "n": 571,
+    "reasons": {
+      "already_target": 433,
+      "frozen": 75,
+      "scan": 36,
+      "text": 20,
+      "visual_or_scale": 3,
+      "competition": 4
+    },
+    "stable": 21,
+    "ties": 0,
+    "totals": {
+      "n": 310,
+      "P": 118,
+      "K": 113,
+      "extra": 5
+    },
+    "by_steps": {
+      "1": {
+        "n": 154,
+        "P": 94,
+        "K": 93,
+        "extra": 1
+      },
+      "2": {
+        "n": 156,
+        "P": 24,
+        "K": 20,
+        "extra": 4
+      }
+    },
+    "by_source": {
+      "native": {
+        "n": 48,
+        "P": 16,
+        "K": 15,
+        "extra": 1
+      },
+      "amplitude": {
+        "n": 4,
+        "P": 1,
+        "K": 1,
+        "extra": 0
+      },
+      "answer": {
+        "n": 72,
+        "P": 26,
+        "K": 26,
+        "extra": 0
+      },
+      "it": {
+        "n": 72,
+        "P": 33,
+        "K": 30,
+        "extra": 3
+      },
+      "based": {
+        "n": 69,
+        "P": 35,
+        "K": 35,
+        "extra": 0
+      },
+      "image": {
+        "n": 45,
+        "P": 7,
+        "K": 6,
+        "extra": 1
+      },
+      "alternate": {
+        "n": 0,
+        "P": 0,
+        "K": 0,
+        "extra": 0
+      }
+    }
+  },
+  "wrong": {
+    "n": 31,
+    "reasons": {
+      "scan": 15,
+      "text": 12,
+      "already_target": 1,
+      "competition": 3
+    },
+    "stable": 5,
+    "ties": 0,
+    "totals": {
+      "n": 135,
+      "P": 38,
+      "K": 36,
+      "extra": 2
+    },
+    "by_steps": {
+      "1": {
+        "n": 67,
+        "P": 31,
+        "K": 30,
+        "extra": 1
+      },
+      "2": {
+        "n": 68,
+        "P": 7,
+        "K": 6,
+        "extra": 1
+      }
+    },
+    "by_source": {
+      "native": {
+        "n": 22,
+        "P": 7,
+        "K": 6,
+        "extra": 1
+      },
+      "amplitude": {
+        "n": 2,
+        "P": 0,
+        "K": 0,
+        "extra": 0
+      },
+      "answer": {
+        "n": 30,
+        "P": 8,
+        "K": 8,
+        "extra": 0
+      },
+      "it": {
+        "n": 30,
+        "P": 9,
+        "K": 9,
+        "extra": 0
+      },
+      "based": {
+        "n": 30,
+        "P": 12,
+        "K": 12,
+        "extra": 0
+      },
+      "image": {
+        "n": 21,
+        "P": 2,
+        "K": 1,
+        "extra": 1
+      },
+      "alternate": {
+        "n": 0,
+        "P": 0,
+        "K": 0,
+        "extra": 0
+      }
+    }
+  },
+  "right": {
+    "n": 540,
+    "reasons": {
+      "already_target": 432,
+      "frozen": 75,
+      "scan": 21,
+      "text": 8,
+      "visual_or_scale": 3,
+      "competition": 1
+    },
+    "stable": 16,
+    "ties": 0,
+    "totals": {
+      "n": 175,
+      "P": 80,
+      "K": 77,
+      "extra": 3
+    },
+    "by_steps": {
+      "1": {
+        "n": 87,
+        "P": 63,
+        "K": 63,
+        "extra": 0
+      },
+      "2": {
+        "n": 88,
+        "P": 17,
+        "K": 14,
+        "extra": 3
+      }
+    },
+    "by_source": {
+      "native": {
+        "n": 26,
+        "P": 9,
+        "K": 9,
+        "extra": 0
+      },
+      "amplitude": {
+        "n": 2,
+        "P": 1,
+        "K": 1,
+        "extra": 0
+      },
+      "answer": {
+        "n": 42,
+        "P": 18,
+        "K": 18,
+        "extra": 0
+      },
+      "it": {
+        "n": 42,
+        "P": 24,
+        "K": 21,
+        "extra": 3
+      },
+      "based": {
+        "n": 39,
+        "P": 23,
+        "K": 23,
+        "extra": 0
+      },
+      "image": {
+        "n": 24,
+        "P": 5,
+        "K": 5,
+        "extra": 0
+      },
+      "alternate": {
+        "n": 0,
+        "P": 0,
+        "K": 0,
+        "extra": 0
+      }
+    }
+  },
+  "errors": [
+    {
+      "query": 22,
+      "image": 25,
+      "prior": "suffix",
+      "reason": "scan",
+      "owner": true,
+      "n": 10,
+      "P": 3,
+      "K": 3,
+      "extra": []
+    },
+    {
+      "query": 27,
+      "image": 30,
+      "prior": "opening",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 31,
+      "image": 36,
+      "prior": "suffix",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 36,
+      "image": 11,
+      "prior": "suffix",
+      "reason": "scan",
+      "owner": true,
+      "n": 10,
+      "P": 4,
+      "K": 4,
+      "extra": []
+    },
+    {
+      "query": 55,
+      "image": 56,
+      "prior": "same",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 5,
+      "K": 5,
+      "extra": []
+    },
+    {
+      "query": 77,
+      "image": 72,
+      "prior": "cost",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 101,
+      "image": 84,
+      "prior": "cost",
+      "reason": "text",
+      "owner": false,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 174,
+      "image": 1,
+      "prior": "suffix",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 182,
+      "image": 97,
+      "prior": "cost",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 204,
+      "image": 49,
+      "prior": "cost",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 210,
+      "image": 84,
+      "prior": "same",
+      "reason": "text",
+      "owner": false,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 219,
+      "image": 51,
+      "prior": "rival",
+      "reason": "competition",
+      "owner": false,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 261,
+      "image": 128,
+      "prior": "cost",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 306,
+      "image": 84,
+      "prior": "same",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 335,
+      "image": 2,
+      "prior": "same",
+      "reason": "already_target",
+      "owner": false,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 347,
+      "image": 120,
+      "prior": "cost",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 456,
+      "image": 84,
+      "prior": "suffix",
+      "reason": "text",
+      "owner": false,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 458,
+      "image": 51,
+      "prior": "cost",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 466,
+      "image": 84,
+      "prior": "same",
+      "reason": "scan",
+      "owner": false,
+      "n": 9,
+      "P": 4,
+      "K": 4,
+      "extra": []
+    },
+    {
+      "query": 497,
+      "image": 25,
+      "prior": "cost",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 611,
+      "image": 141,
+      "prior": "suffix",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 4,
+      "K": 4,
+      "extra": []
+    },
+    {
+      "query": 651,
+      "image": 11,
+      "prior": "suffix",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 3,
+      "K": 2,
+      "extra": [
+        0
+      ]
+    },
+    {
+      "query": 652,
+      "image": 136,
+      "prior": "cost",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 696,
+      "image": 115,
+      "prior": "same",
+      "reason": "scan",
+      "owner": true,
+      "n": 8,
+      "P": 5,
+      "K": 5,
+      "extra": []
+    },
+    {
+      "query": 704,
+      "image": 51,
+      "prior": "suffix",
+      "reason": "competition",
+      "owner": false,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 742,
+      "image": 91,
+      "prior": "suffix",
+      "reason": "scan",
+      "owner": true,
+      "n": 9,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 844,
+      "image": 24,
+      "prior": "suffix",
+      "reason": "scan",
+      "owner": true,
+      "n": 10,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 869,
+      "image": 63,
+      "prior": "rival",
+      "reason": "competition",
+      "owner": false,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 891,
+      "image": 83,
+      "prior": "same",
+      "reason": "scan",
+      "owner": true,
+      "n": 8,
+      "P": 5,
+      "K": 4,
+      "extra": [
+        6
+      ]
+    },
+    {
+      "query": 905,
+      "image": 169,
+      "prior": "suffix",
+      "reason": "text",
+      "owner": true,
+      "n": 0,
+      "P": 0,
+      "K": 0,
+      "extra": []
+    },
+    {
+      "query": 961,
+      "image": 132,
+      "prior": "same",
+      "reason": "scan",
+      "owner": true,
+      "n": 8,
+      "P": 5,
+      "K": 5,
+      "extra": []
+    }
+  ],
+  "posthoc": [
+    {
+      "query": 121,
+      "path": 5,
+      "only_intro": true,
+      "proper_prefix": false,
+      "correct": true,
+      "image": 105,
+      "stable": true,
+      "tag": "it",
+      "positions": [
+        1,
+        2
+      ],
+      "peak": {
+        "P": -0.0011030281624703035,
+        "K": 0.006895768951127878
+      },
+      "first": {
+        "K": 0,
+        "P": 0
+      },
+      "different_first": false
+    },
+    {
+      "query": 314,
+      "path": 6,
+      "only_intro": true,
+      "proper_prefix": false,
+      "correct": true,
+      "image": 80,
+      "stable": false,
+      "tag": "it",
+      "positions": [
+        1,
+        2
+      ],
+      "peak": {
+        "P": -0.002928941621948025,
+        "K": 0.014818301943395715
+      },
+      "first": {
+        "K": 0,
+        "P": 0
+      },
+      "different_first": false
+    },
+    {
+      "query": 651,
+      "path": 0,
+      "only_intro": false,
+      "proper_prefix": false,
+      "correct": false,
+      "image": 11,
+      "stable": false,
+      "tag": "native",
+      "positions": [
+        1
+      ],
+      "peak": {
+        "P": -0.05178937501365194,
+        "K": 0.0037266155412651325
+      },
+      "first": {
+        "K": 1,
+        "P": 0
+      },
+      "different_first": true
+    },
+    {
+      "query": 891,
+      "path": 6,
+      "only_intro": true,
+      "proper_prefix": true,
+      "correct": false,
+      "image": 83,
+      "stable": true,
+      "tag": "image",
+      "positions": [
+        1,
+        3
+      ],
+      "peak": {
+        "P": 0.0005679749400473262,
+        "K": 0.0021648114565710865
+      },
+      "first": {
+        "K": 0,
+        "P": 0
+      },
+      "different_first": false
+    },
+    {
+      "query": 936,
+      "path": 5,
+      "only_intro": true,
+      "proper_prefix": false,
+      "correct": true,
+      "image": 27,
+      "stable": true,
+      "tag": "it",
+      "positions": [
+        1,
+        2
+      ],
+      "peak": {
+        "P": -0.005432425035699066,
+        "K": 0.002737561113359911
+      },
+      "first": {
+        "K": 0,
+        "P": 0
+      },
+      "different_first": false
+    }
+  ],
+  "usage": {
+    "stages": {
+      "train": {
+        "cards": {
+          "5": {
+            "n": 74,
+            "peak": 30628750336,
+            "seconds": 283.6643719673157,
+            "forwards": 432,
+            "calls": 0
+          },
+          "6": {
+            "n": 76,
+            "peak": 30629373440,
+            "seconds": 281.1078624725342,
+            "forwards": 433,
+            "calls": 0
+          }
+        },
+        "seconds": 288.58519101142883
+      },
+      "policy": {
+        "cards": {
+          "5": {
+            "n": 338,
+            "peak": 30564230656,
+            "seconds": 201.90936303138733,
+            "forwards": 392,
+            "calls": 0
+          },
+          "6": {
+            "n": 233,
+            "peak": 30564386304,
+            "seconds": 203.8354959487915,
+            "forwards": 400,
+            "calls": 0
+          }
+        },
+        "seconds": 210.48944687843323
+      }
+    },
+    "elapsed": 502.80464911460876,
+    "used": 6066176
+  }
+}
